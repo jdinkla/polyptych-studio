@@ -212,12 +212,14 @@ The following canonical character descriptions come from the source analysis
 
 {lines}
 
-Rules:
-- Use these EXACT names in characters_in_frame (a parenthetical for position/
-  state is fine, e.g. "Mina Harker (doorway, nervous)").
-- Copy each character's description VERBATIM into the CONSISTENCY section of
-  every slide where that character appears. Do not paraphrase, restyle, or
-  re-invent faces, hair, builds, or costumes.
+How to use them:
+- Use these exact names in characters_in_frame; the pipeline matches on the
+  name to apply the identity lock. A parenthetical for position/state after
+  the name is fine, e.g. "Mina Harker (doorway, nervous)".
+- Copy each character's description verbatim into the CONSISTENCY section of
+  every slide where that character appears, so the character looks the same
+  from slide to slide. Keep faces, hair, builds, and costumes as written
+  rather than paraphrasing, restyling, or re-inventing them.
 """
 
 
@@ -407,25 +409,28 @@ Total slides: {total_slides}
 
 ---
 
-Generate image prompts for ALL slides in the structured format specified in the system instructions.
-Follow the Nano-Banana Pro methodology and ensure visual consistency across the presentation.
+Generate image prompts for all slides in the structured format specified in the system instructions.
+Follow the Nano-Banana Pro methodology and keep the slides visually consistent across the presentation.
 
-IMPORTANT: Write each prompt ONCE, as sections only.
-- Do NOT write a full_prompt — the pipeline assembles it from your sections
-- Set text_elements to null — the pipeline injects the pre-computed text elements (headline, body, quote, callout) per slide
-- Do NOT add text-related items to negative_prompts (no "text", "letters", "words", "typography")"""
+Write each prompt once, as sections only. The pipeline assembles full_prompt from your sections
+and injects the pre-computed text elements (headline, body, quote, callout) into each slide, so:
+- leave full_prompt out
+- set text_elements to null
+- keep text-related terms ("text", "letters", "words", "typography") out of negative_prompts,
+  because they would tell the image model to suppress the text the pipeline bakes in"""
 
     # Add visuals-only instructions if enabled
     if visuals_only:
         user_prompt += """
 
-## VISUALS-ONLY MODE
+## Visuals-Only Mode
 
-IMPORTANT: Generate pure visual images with NO text elements.
-- Do NOT include any text, headlines, subtitles, or labels in any section
-- Do NOT specify text placement zones or typography in the image
-- Add to negative_prompts: "text", "letters", "words", "typography", "captions", "labels"
-- The images should be pure visuals suitable as backgrounds"""
+This run produces pure visual images with no text in them, for use as backgrounds. The pipeline
+injects no text elements in this mode, which changes the negative_prompts rule above:
+- leave text, headlines, subtitles, and labels out of every section
+- leave out text placement zones and typography
+- add "text", "letters", "words", "typography", "captions", "labels" to negative_prompts,
+  so the image model does not invent lettering of its own"""
 
     # Add custom style transfer instructions if provided
     if style_prompt:
@@ -433,45 +438,49 @@ IMPORTANT: Generate pure visual images with NO text elements.
 
 ## Custom Style Transfer Instructions
 
-IMPORTANT: Apply the following style guidelines to ALL generated image prompts.
-These style instructions should OVERRIDE the default visual style from the design system.
+Apply the following style preset to every image prompt. Where it differs from the design
+system's default visual style, the preset takes precedence.
 
 {style_prompt}
 
 ---
-When generating the STYLE section of each image prompt, prioritize these custom style
-guidelines over the design system's visual_style settings.
+When writing the STYLE section of each image prompt, put this preset ahead of the design
+system's visual_style settings.
 
-## Style Identity (CONSISTENT across all slides)
+## Style Identity (the same on every slide)
 
-These elements define the style and MUST remain identical on every slide:
-- Medium/technique (if ink wash, ALL slides are ink wash — no digital rendering)
-- Color palette (if B&W, ALL slides are B&W — no exceptions, no "accent colors")
-- Texture/grain (if vintage grain, ALL slides have vintage grain — never "cinematic" or "sharp")
-- Era feel (if 1920s, ALL slides are 1920s — never modern)
-- Character rendering (if silent film style, ALL characters look silent film style)
-- Forbidden elements in negative_prompts
+Each slide's image is generated separately, so a style element missing from one slide's
+sections is missing from that image. Keep these identical on every slide:
+- Medium and technique (if the preset is ink wash, every slide is ink wash, with no digital rendering)
+- Color palette (if it is black and white, every slide is black and white, without accent colors)
+- Texture and grain (if it has vintage grain, every slide keeps it rather than turning "cinematic" or "sharp")
+- Era (if it is 1920s, every slide is 1920s, not modern)
+- Character rendering (if characters are drawn in silent-film style, all of them are)
+- The preset's forbidden elements in negative_prompts
 
-Before generating EACH slide's prompt, re-read the style transfer above and include:
-1. The SAME style descriptors in STYLE section
-2. The SAME texture in FIDELITY section
-3. The SAME forbidden elements in negative_prompts
+For each slide, go back to the preset above and carry over:
+1. the same style descriptors in STYLE
+2. the same texture in FIDELITY
+3. the same forbidden elements in negative_prompts
 
-DO NOT let "hero shots", "climax scenes", or "resolution slides" drift to modern aesthetics.
+Hero shots, climax scenes, and resolution slides are where drift toward a modern look
+usually sets in; hold them to the same style as the rest.
 
-## Composition Variety (MUST CHANGE between slides)
+## Composition Variety (different from slide to slide)
 
-While the style identity stays locked, the following MUST vary across slides to prevent
-visual monotony. A presentation where every slide looks the same will bore the audience.
+The style stays fixed while the composition changes, because a deck in which every slide
+looks the same loses its audience. Vary per slide:
+- **Subject matter**: a different primary subject each time, not the same object or scene type again
+- **Scale and framing**: rotate between close-up, medium shot, wide/establishing, and overhead/plan view
+- **Composition approach**: alternate between object isolation, environmental scene, human gesture/action, and abstract/textural
+- **Spatial depth**: mix shallow (a single object in space) with deep (layered foreground, midground, background)
+- **Tonal balance**: vary how much of the frame is dark, light, or high-contrast, within the tonal
+  range that the preset and the design system set. The preset decides that range: under a preset
+  that keeps every slide dark, such as a noir look, all slides stay dark and the variation lies in
+  how much light breaks into the frame.
 
-Vary per slide:
-- **Subject matter**: Different primary subjects — don't repeat the same object or scene type
-- **Scale and framing**: Rotate between close-up, medium shot, wide/establishing, overhead/plan view
-- **Composition approach**: Alternate between object isolation, environmental scene, human gesture/action, and abstract/textural
-- **Spatial depth**: Mix shallow (single object in space) with deep (layered foreground/midground/background)
-- **Tonal dominance**: Alternate dark-dominant, light-dominant, and high-contrast slides
-
-HARD RULE: No two consecutive slides may share BOTH the same primary subject type AND the same framing/scale. If slide 5 is a close-up of a ceramic object, slide 6 must differ in subject OR framing OR both."""
+No two consecutive slides share both the same primary subject type and the same framing/scale.
+If slide 5 is a close-up of a ceramic object, slide 6 changes the subject, the framing, or both."""
 
     # Generate structured output (high token limit for 13+ slides with detailed prompts)
     draft = client.generate_structured(
@@ -584,21 +593,24 @@ Total slides: {total_slides}
 Generate the image prompt in the structured format specified in the system instructions.
 Follow the Nano-Banana Pro methodology.
 
-IMPORTANT: Write the prompt ONCE, as sections only.
-- Do NOT write a full_prompt — the pipeline assembles it from your sections
-- Set text_elements to null — the pipeline injects the pre-computed text elements (headline, body, quote, callout) for this slide
-- Do NOT add text-related items to negative_prompts"""
+Write the prompt once, as sections only. The pipeline assembles full_prompt from your sections
+and injects the pre-computed text elements (headline, body, quote, callout) for this slide, so:
+- leave full_prompt out
+- set text_elements to null
+- keep text-related terms out of negative_prompts, because they would tell the image model
+  to suppress the text the pipeline bakes in"""
 
     # Add visuals-only instructions if enabled
     if visuals_only:
         user_prompt += """
 
-## VISUALS-ONLY MODE
+## Visuals-Only Mode
 
-IMPORTANT: Generate pure visual image with NO text elements.
-- Do NOT include any text, headlines, subtitles, or labels in any section
-- Add to negative_prompts: "text", "letters", "words", "typography", "captions", "labels"
-- The image should be a pure visual suitable as background"""
+This run produces a pure visual image with no text in it, for use as a background. The pipeline
+injects no text elements in this mode, which changes the negative_prompts rule above:
+- leave text, headlines, subtitles, and labels out of every section
+- add "text", "letters", "words", "typography", "captions", "labels" to negative_prompts,
+  so the image model does not invent lettering of its own"""
 
     # Add custom style transfer instructions if provided
     if style_prompt:
@@ -606,30 +618,36 @@ IMPORTANT: Generate pure visual image with NO text elements.
 
 ## Custom Style Transfer Instructions
 
-IMPORTANT: Apply the following style guidelines to this image prompt.
-These style instructions should OVERRIDE the default visual style from the design system.
+Apply the following style preset to this image prompt. Where it differs from the design
+system's default visual style, the preset takes precedence.
 
 {style_prompt}
 
 ---
-When generating the STYLE section of this image prompt, prioritize these custom style
-guidelines over the design system's visual_style settings.
+When writing the STYLE section of this image prompt, put this preset ahead of the design
+system's visual_style settings.
 
-## Style Identity (CONSISTENT — slide {slide_number} of {total_slides})
+## Style Identity (slide {slide_number} of {total_slides})
 
-This slide MUST have the EXACT SAME style identity as slide 1 and slide 2:
-- Same medium/technique, color palette, texture/grain, era feel
-- Same character rendering conventions
-- Same forbidden elements in negative_prompts
+This slide is generated on its own but belongs to a deck that shares one style identity,
+so give it the same identity as the first slides:
+- the same medium/technique, color palette, texture/grain, and era
+- the same character rendering conventions
+- the same forbidden elements in negative_prompts
 
-DO NOT let this slide drift to modern aesthetics just because it's a later slide.
+Later slides are where drift toward a modern look tends to set in; keep this one in the
+preset's style whatever its position in the deck.
 
-## Composition Variety (MUST DIFFER from adjacent slides)
+## Composition Variety (different from adjacent slides)
 
-While keeping style identity locked, this slide MUST be visually distinct from its neighbors:
-- Use a DIFFERENT primary subject than the previous slide
-- Use a DIFFERENT scale/framing (close-up vs medium vs wide vs overhead)
-- Vary tonal dominance (dark vs light vs high-contrast) from adjacent slides"""
+Keep the style identity and make the composition distinct from the neighbouring slides,
+so the deck does not repeat itself:
+- a different primary subject than the previous slide
+- a different scale/framing (close-up, medium, wide, overhead)
+- a different tonal balance (darker, lighter, or higher-contrast) from the adjacent slides,
+  within the tonal range that the preset and the design system set. The preset decides that
+  range: under a preset that keeps every slide dark, such as a noir look, this slide stays
+  dark too and differs in how much light breaks into the frame."""
 
     # Generate structured output for single prompt
     draft = client.generate_structured(

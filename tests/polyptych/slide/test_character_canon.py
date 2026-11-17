@@ -196,4 +196,4 @@ class TestFictionPipelineEndToEnd:
         block = format_character_canon([_sheet(), _sheet(name="Mallory")])
         assert "Mina Harker:" in block
         assert "Mallory:" in block
-        assert "VERBATIM" in block
+        assert "verbatim" in block
