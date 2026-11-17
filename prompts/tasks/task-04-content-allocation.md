@@ -270,7 +270,7 @@ When Task 2 marks a passage with `suggested_usage: "callout"`, route that text t
 
 ### Quote Formatting:
 - Max 25 words per quote
-- Use quotation marks or distinct styling
+- Write the quote text without wrapping quotation marks; the pipeline adds them when it renders the slide
 - Prefer complete sentences
 - Can be fragment if highly evocative
 

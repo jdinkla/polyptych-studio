@@ -35,7 +35,7 @@ class BatchItem:
     """One image to generate.
 
     ``item_id`` is the stable output basename (e.g. ``slide-02``,
-    ``scene-003``, ``infographic-v1``); the generated file is renamed to
+    ``infographic-v1``); the generated file is renamed to
     ``{item_id}{suffix}`` and existence checks glob ``{item_id}.*``.
     ``payload`` is the pipeline-specific prompt data fed to the
     ``build_prompt`` hook.

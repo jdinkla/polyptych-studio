@@ -1,4 +1,4 @@
-"""Mock text and image clients for anime pipeline testing."""
+"""Mock text and image clients for pipeline testing."""
 
 from __future__ import annotations
 

@@ -15,7 +15,7 @@ files — you report findings so the main agent (or the user) can act on them.
 The project keeps several sources of truth that must agree with each other:
 
 - `prompts/tasks/` — per-task prompt templates (task-01 … task-07,
-  task-i0 … task-i2, task-critique)
+  task-i0 … task-i2)
 - `prompts/providers/{gemini,openai,xai}-best-practices.md` — provider guidance
 - `prompts/style-transfer/<category>/*.md` — visual style presets (+ optional sibling
   exemplar image)

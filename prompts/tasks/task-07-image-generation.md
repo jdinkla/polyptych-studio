@@ -852,7 +852,7 @@ image_prompt:
 
     COMPOSITION: Medium shot. The client positioned in the right third of frame, small in the large chair. The detective in the left third behind his desk, creating depth and narrative tension between them. The desk between them draws the eye from one figure to the other. Diagonal sight line from the detective to the client creates dynamic tension.
 
-    SETTING: A detective's office, 1940s noir - venetian blinds casting striped shadows, November rain running down the window, cluttered desk with whiskey bottle and overflowing ashtray, filing cabinets, frosted glass door with reversed lettering.
+    SETTING: A detective's office, 1930s noir - venetian blinds casting striped shadows, November rain running down the window, cluttered desk with whiskey bottle and overflowing ashtray, filing cabinets, frosted glass door with reversed lettering.
 
     LIGHTING: Classic noir lighting - cold grey key light from the rain-streaked window creating dramatic shadows, the client's face lit from the side, the detective's face half in shadow.
 
@@ -873,7 +873,7 @@ image_prompt:
     goal: "Opening scene establishing inciting incident. Visitor sits across the desk with a name she is afraid to say. Hook slide to capture attention and establish character dynamics."
     subject: "Young woman (The Client) on the edge of the client's chair, hands clamped on a small handbag, mouth open as if speaking. Detective (The Detective) behind cluttered desk, watching with guarded interest. Clear power dynamic."
     composition: "Medium shot. Client right third, small in the chair. Detective left third behind desk. Desk between them creates tension. Diagonal sight line between figures."
-    setting: "Detective's office, 1940s noir - venetian blinds, rain on the window, cluttered desk, filing cabinets, frosted glass door."
+    setting: "Detective's office, 1930s noir - venetian blinds, rain on the window, cluttered desk, filing cabinets, frosted glass door."
     lighting: "Noir lighting - cold grey key from the rain-streaked window, client side-lit, detective half in shadow."
     text_elements: null  # injected by the pipeline
     style: "Cinematic noir photography, high contrast, desaturated with selective warm tones."

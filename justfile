@@ -7,7 +7,7 @@
 #       --image-preset openai-low
 #
 # Available image presets:    gem, gem-2k, gem-lite, openai-low, openai-medium,
-#                             openai-high, xai
+#                             openai-high, xai, flare-*, sunburst-*
 # Available pipeline presets: see pipeline-presets.yaml
 
 # --- Dev ---

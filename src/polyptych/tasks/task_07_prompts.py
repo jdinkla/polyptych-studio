@@ -216,7 +216,7 @@ The following canonical character descriptions come from the source analysis
 How to use them:
 - Use these exact names in characters_in_frame; the pipeline matches on the
   name to apply the identity lock. A parenthetical for position/state after
-  the name is fine, e.g. "Mina Harker (doorway, nervous)".
+  the name is fine, e.g. "The Client (seated, nervous)".
 - Copy each character's description verbatim into the CONSISTENCY section of
   every slide where that character appears, so the character looks the same
   from slide to slide. Keep faces, hair, builds, and costumes as written

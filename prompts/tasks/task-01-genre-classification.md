@@ -188,7 +188,7 @@ A philosophical or ethical argument in essay form, driven by definitions, taxono
 2. **If signals from multiple genres**: Choose genre with strongest signal cluster
 3. **If personal essay with systems vocabulary**: Check if systems are metaphorical (personal) or literal (policy)
 4. **If analytical with first-person**: Check if "I" is experiencing subject (personal) or analytical voice (analytical)
-5. **If text has named characters with dialogue engaging in plot events**: Classify as `fiction`
+5. **If text has characters (named or not) with dialogue engaging in plot events**: Classify as `fiction`
 6. **If personal experience is *illustrative* rather than *structural*, and the dominant mode is definitional/argumentative** → `conceptual_essay`
 7. **If personal essay with contemplative signals** (contemplative_structure, philosophical_exposition, or sensory_immersion): Use `meditative_spiral` structure instead of `3-act emotional`. These texts lack a dramatic nadir — they spiral through ideas with gradual deepening rather than crisis-and-resolution.
 

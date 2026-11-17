@@ -127,7 +127,7 @@ class TestCrossCheckWithModelConfig:
             return yaml.safe_load(f)
 
     def test_every_pipeline_task_in_model_config_is_registered(self, model_config):
-        # Excluded: 'enrichment' is a shared helper prompt,
+        # Excluded: 'enrichment' is an unused tier kept in the config,
         # not a pipeline task in the registry.
         excluded = {
             "enrichment",
