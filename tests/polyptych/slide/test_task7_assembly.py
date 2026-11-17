@@ -227,12 +227,17 @@ class TestQuoteMarks:
         )
 
     def test_curly_wrapping_marks_are_stripped(self) -> None:
-        assert self._quote_line("“Vampires.”").startswith(
-            'QUOTE: "Vampires." - '
-        )
+        assert self._quote_line("“Vampires.”").startswith('QUOTE: "Vampires." - ')
 
     def test_unwrapped_quote_is_unchanged(self) -> None:
         assert self._quote_line("Vampires.").startswith('QUOTE: "Vampires." - ')
+
+    def test_wrapped_callout_is_not_doubled(self) -> None:
+        task6 = make_task6_output(slide_count=1)
+        task6.slides[0].content.callout = "“73% never returned”"
+        lines = build_text_elements(task6.slides[0]).splitlines()
+        callout_line = next(line for line in lines if line.startswith("CALLOUT:"))
+        assert callout_line.startswith('CALLOUT: "73% never returned" - ')
 
     def test_inner_dialogue_marks_are_kept(self) -> None:
         text = '"Van Helsing?" The name hung in the air.'

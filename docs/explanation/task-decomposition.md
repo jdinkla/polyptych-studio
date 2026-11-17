@@ -363,14 +363,22 @@ allocations:
       text: string
       source: "direct" | "synthesized" | "dramatized"
       source_paragraph: int | null
+    subheadline:                     # optional
+      text: string | null
+      source_paragraph: int | null
     body_text:
       summary: string
       source_paragraphs: [int]
-      compression_applied: float
+      compression_applied: float | null  # computed by the pipeline, not the model
     quote:
       text: string | null
       source_paragraph: int | null
-    key_metaphor: string | null
+    callout:                         # null unless a Task 2 "callout" passage is routed here
+      text: string | null
+      source_paragraph: int | null
+    key_metaphor: string | null      # essays: the metaphor to visualize
+    scene_beat_id: string | null     # fiction: reference to a Task 2 scene beat
+    labels: [string] | null
 ```
 
 ### Example Output

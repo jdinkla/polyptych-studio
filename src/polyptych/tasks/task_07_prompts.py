@@ -138,7 +138,8 @@ def build_text_elements(
     # distinct callout treatment (previously omitted entirely).
     if slide.content.callout:
         treatment = callout_treatment or DEFAULT_CALLOUT_TREATMENT
-        elements.append(f'CALLOUT: "{slide.content.callout}" - {treatment}')
+        callout = strip_wrapping_quotes(slide.content.callout)
+        elements.append(f'CALLOUT: "{callout}" - {treatment}')
 
     # Add labels if present
     if slide.content.labels:

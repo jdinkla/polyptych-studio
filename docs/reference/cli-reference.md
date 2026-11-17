@@ -113,7 +113,7 @@ Validate task YAML outputs against their Pydantic schemas. Detects the pipeline 
 
 - `task_name` — validate a single task (e.g. `task1`, `i2`). If omitted, validates all present outputs.
 - `--json` — output results as JSON (includes cross-task findings under `cross_task`).
-- **Cross-task checks** (slide pipeline; run automatically when 2+ task files are present, never for a single file): dangling `scene_beat_id` references (task4 → task2), slide-number mismatches across task3/task4/task6/task7, `source_paragraph(s)` beyond the source's paragraph count (when `source.md` is in the output dir), task3 `source_section` values matching no task2 section id/title, arc peaks/nadir pointing at nonexistent slides — all errors (exit 1). Soft content rules (headline > 10 words, quote > 25 words) are warnings and don't affect the exit code.
+- **Cross-task checks** (slide pipeline; run automatically when 2+ task files are present, never for a single file): dangling `scene_beat_id` references (task4 → task2), slide-number mismatches across task3/task4/task6/task7, `source_paragraph(s)` beyond the source's paragraph count (when `source.md` is in the output dir), task3 `source_section` values matching no task2 section id/title, arc peaks/nadir pointing at nonexistent slides — all errors (exit 1). Soft content rules in task6 (headline > 8 words, quote > 25 words, callout > 25 words) are warnings and don't affect the exit code.
 
 ### `polyptych clean-source <input_file>`
 

@@ -31,9 +31,11 @@ from .pipeline_config import TASK_OUTPUT_FILES
 from .text_utils import parse_paragraphs
 
 # Soft content rules, from the task prompts: headlines max 8 words (task-04
-# and task-06, aligned in TASK-86), quotes under 25 words (task-04).
+# and task-06, aligned in TASK-86), quotes and callouts max 25 words (task-04
+# and task-06).
 HEADLINE_MAX_WORDS = 8
 QUOTE_MAX_WORDS = 25
+CALLOUT_MAX_WORDS = 25
 
 
 @dataclass
@@ -305,6 +307,16 @@ def cross_validate_slide(output_dir: Path) -> list[Finding]:
                         "quote_too_long",
                         f"{f6}: slide {slide.number} quote has "
                         f"{len(quote.split())} words (limit {QUOTE_MAX_WORDS})",
+                    )
+                )
+            callout = slide.content.callout
+            if callout and len(callout.split()) > CALLOUT_MAX_WORDS:
+                findings.append(
+                    Finding(
+                        "warning",
+                        "callout_too_long",
+                        f"{f6}: slide {slide.number} callout has "
+                        f"{len(callout.split())} words (limit {CALLOUT_MAX_WORDS})",
                     )
                 )
 

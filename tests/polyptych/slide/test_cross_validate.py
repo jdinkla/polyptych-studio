@@ -202,6 +202,17 @@ class TestSoftRules:
             f.check == "quote_too_long" and f.severity == "warning" for f in findings
         )
 
+    def test_long_callout_is_warning(self, consistent_dir: Path) -> None:
+        task6 = make_task6_output(slide_count=3)
+        task6.slides[2].content.callout = " ".join(["word"] * 30)
+        _write(consistent_dir, "task6", task6)
+
+        findings = cross_validate_slide(consistent_dir)
+        warnings = [f for f in findings if f.check == "callout_too_long"]
+        assert len(warnings) == 1
+        assert warnings[0].severity == "warning"
+        assert "slide 3" in warnings[0].message
+
 
 class TestValidateCommandIntegration:
     def _run_validate(
