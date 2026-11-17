@@ -34,15 +34,14 @@ def run_task_01(
     override_instruction = ""
     if mode_override and mode_override != "auto":
         override_instruction = f"""
-## IMPORTANT: Genre Override
+## Genre Override
 
-The user has explicitly specified that this content should be classified as **{mode_override}**.
+The user has specified that this content is to be classified as **{mode_override}**, so the genre is not yours to decide here:
 
-You MUST:
 1. Set the genre to "{mode_override}"
 2. Use the corresponding parameters from the lookup table for this genre
-3. Still analyze the signals present in the text (for documentation purposes)
-4. Set confidence to 1.0 since this is a user-specified override
+3. Still analyze the signals present in the text, for documentation
+4. Set confidence to 1.0, since the genre comes from the user
 
 """
 
