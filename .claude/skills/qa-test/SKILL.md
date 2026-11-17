@@ -56,7 +56,7 @@ Present the gaps as a table before writing any code:
 
 ### Step 4: Write Tests
 
-Follow these project conventions strictly:
+Follow these project conventions, so new tests read like the existing suite:
 
 **File organization:**
 - One test file per source module: `test_{module_name}.py`
@@ -66,13 +66,14 @@ Follow these project conventions strictly:
 **Fixture conventions:**
 - Shared fixtures in `conftest.py`, test-specific fixtures as class methods with `@pytest.fixture`
 - Use `tmp_path` (pytest built-in) for file I/O tests
-- Create minimal but realistic test data (e.g., 1x1 pixel images, short transcript segments)
+- Create minimal but realistic test data (e.g., 1x1 pixel images, a short source essay of a few paragraphs)
+- Reuse `tests/polyptych/mock_client.py` for text-client mocks before writing a new one
 
-**Mock patterns (use these, don't invent new ones):**
+**Mock patterns (use these rather than inventing new ones):**
 - `MagicMock()` with property injection for provider mocks: `mock_provider.name = "mock"`
 - `@patch("module.path.function")` for external dependencies
 - `with patch(...) as mock:` context manager for multiple patches
-- Never mock what you can construct — prefer real Pydantic models over mocked ones
+- Construct real Pydantic models instead of mocking them; a mocked model hides schema errors the test should catch
 
 **Test structure:**
 ```python
@@ -97,7 +98,7 @@ class TestFeatureName:
         assert function_under_test(input) == expected
 ```
 
-**What NOT to test:**
+**What to leave untested:**
 - Private methods (test through public API)
 - Third-party library behavior
 - Trivial getters/setters with no logic
@@ -129,9 +130,8 @@ Present a summary:
 - [list any intentionally skipped areas and why]
 ```
 
-## Important
+## Scope
 
-- Do NOT modify source code to make it more testable. Test what exists.
-- Do NOT add type annotations, docstrings, or comments to source files.
+- Leave source files unchanged, including type annotations, docstrings, and comments: this skill tests what exists, and source changes belong in a separate, reviewed change.
 - If a function is genuinely untestable without refactoring, note it in the report rather than forcing a test.
 - Run `just test` at the end to make sure nothing is broken globally.

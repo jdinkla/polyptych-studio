@@ -20,8 +20,8 @@ If source-file is missing, ask for it.
 
 ## Derived Values
 
-- **Output dir**: Derived from the source filename **and the style name**, so different styles never overwrite each other. Resolve the style first (see below), then strip the source's directory and extension, append `-infographic-<style-name>/`, and place in `generated/`. `<style-name>` is the style preset's basename without extension (the default `semi-flat-vector.md` → `semi-flat-vector`). Examples: `sources/frankfurt-1985.md` with the default style → `generated/frankfurt-1985-infographic-semi-flat-vector/`; with `--style dark-dashboard` → `generated/frankfurt-1985-infographic-dark-dashboard/`. An explicit `--output-dir` passed in `$ARGUMENTS` overrides this derivation entirely.
-- **Style**: If a bare name is given (e.g., `dark-dashboard`), resolve to `prompts/style-transfer/infographic/<name>.md`. If a path is given, use as-is. If omitted, use `prompts/style-transfer/infographic/semi-flat-vector.md`.
+- **Output dir**: Derived from the source filename **and the style name**, so different styles never overwrite each other. Resolve the style first (see below), then strip the source's directory and extension, append `-infographic-<style-name>/`, and place in `generated/`. `<style-name>` is the style preset's basename without extension (the default `semi-flat-vector.md` → `semi-flat-vector`). Examples: `sources/frankfurt-1985.md` with the default style → `generated/frankfurt-1985-infographic-semi-flat-vector/`; with `--style clean-minimalist` → `generated/frankfurt-1985-infographic-clean-minimalist/`. An explicit `--output-dir` passed in `$ARGUMENTS` overrides this derivation entirely.
+- **Style**: If a bare name is given (e.g., `clean-minimalist`), resolve to `prompts/style-transfer/infographic/<name>.md`. If a path is given, use as-is. If omitted, use `prompts/style-transfer/infographic/semi-flat-vector.md`.
 - **Image preset**: If omitted, use `openai-low`. Otherwise use the supplied preset name as-is (must exist in `image-presets.yaml`).
 - **Variants**: 1 (skill default; pass `--variants N` through `$ARGUMENTS` to override). This applies both to the i2 prompt variants and to image generation in Step 5.
 
@@ -41,7 +41,7 @@ Execute i0 using the `/run-local-task` process:
 
 1. Read the prompt template: `prompts/tasks/task-i0-analysis.md`
 2. Read the task implementation: `src/polyptych/tasks/task_i0_analysis.py`
-3. Read the Pydantic model: find `TaskI0Output` in `src/polyptych/models.py`
+3. Read the Pydantic model: find `TaskI0Output` in `src/polyptych/models/infographic.py`
 4. Read the source essay
 5. Derive **real** paragraph numbers for `source_paragraphs`: paragraphs are the blank-line-separated blocks of the source, 1-indexed — the same split `number_paragraphs()` in `src/polyptych/text_utils.py` uses (`re.split(r"\n\s*\n", text.strip())`). Never invent plausible-looking numbers; `/trace-prompt` relies on them. If unsure, generate a numbered copy to count against: `uv run python -c "from polyptych.text_utils import number_paragraphs; import pathlib; print(number_paragraphs(pathlib.Path('$SOURCE').read_text()))" > /tmp/numbered-source.txt`
 6. Generate YAML output conforming to `TaskI0Output`
@@ -55,7 +55,7 @@ Execute i1 using the `/run-local-task` process:
 
 1. Read the prompt template: `prompts/tasks/task-i1-design.md`
 2. Read the task implementation: `src/polyptych/tasks/task_i1_design.py`
-3. Read the Pydantic model: find `TaskI1Output` in `src/polyptych/models.py`
+3. Read the Pydantic model: find `TaskI1Output` in `src/polyptych/models/infographic.py`
 4. Read i0 output from `$OUTPUT_DIR/task-i0-analysis.yaml`
 5. Read the source essay
 6. Read the style preset file (already read in Step 1) and **align the design with it**: pick the `visual_style` closest to the preset's aesthetic and derive `color_palette` from the preset's stated colors — i2 applies the preset to the final image, so a conflicting palette here produces contradictory directives downstream
@@ -70,13 +70,13 @@ Execute i2 using the `/run-local-task` process:
 
 1. Read the prompt template: `prompts/tasks/task-i2-prompts.md`
 2. Read the task implementation: `src/polyptych/tasks/task_i2_prompts.py`
-3. Read the Pydantic model: find `TaskI2Output` in `src/polyptych/models.py`
+3. Read the Pydantic model: find `TaskI2Output` in `src/polyptych/models/infographic.py`
 4. Read the provider best-practices doc for the preset's provider (from Step 1): `prompts/providers/<provider>-best-practices.md` — the real i2 injects this into its system prompt, so apply it here too
 5. Read i0 output from `$OUTPUT_DIR/task-i0-analysis.yaml`
 6. Read i1 output from `$OUTPUT_DIR/task-i1-design.yaml`
 7. Read the style preset file
 8. Read the source essay
-9. Generate YAML output conforming to `TaskI2Output` — emit exactly 1 prompt variant (per the skill default). **Calibrate in-image text density to the preset's quality tier** (from Step 1) per the template's "Calibrating Text Density to the Quality Tier" section — at `low`, keep only the title, section headers, and a few large labels
+9. Generate YAML output conforming to `TaskI2Output` — emit as many prompt variants as the Variants value (default 1). Put negatives in each variant's `generation_notes.negative_prompts`; the CLI folds them into `full_prompt` in code, and the image stage repeats that fold for local YAML, so you need not inline them. **Calibrate in-image text density to the preset's quality tier** (from Step 1) per the template's "Calibrating Text Density to the Quality Tier" section — at `low`, keep only the title, section headers, and a few large labels
 10. Write to `$OUTPUT_DIR/task-i2-prompts.yaml`
 11. Validate: `uv run polyptych validate $OUTPUT_DIR i2`
 12. If validation fails, fix and retry
@@ -108,7 +108,7 @@ Run image generation externally using the just target:
 just gen infographic $SOURCE --output-dir $OUTPUT_DIR --style $STYLE --image-preset $IMAGE_PRESET --variants 1 --from images
 ```
 
-This calls the configured image provider (from `$IMAGE_PRESET`, default `openai-low`) to generate the infographic images based on the i2 prompts.
+This calls the configured image provider (from `$IMAGE_PRESET`, default `openai-low`) to generate the infographic images based on the i2 prompts. The image stage skips any variant whose `images/infographic-vN.*` already exists, so a rerun into an existing output dir keeps old images; move them aside to replace them.
 
 ### Step 6: Report
 
@@ -120,7 +120,7 @@ After completion, report:
 
 ## Error Handling
 
-- **Validation failure on i0/i1/i2**: Read the error, fix the YAML, re-validate. Up to 3 attempts per task.
+- **Validation failure on i0/i1/i2**: Read the error, fix the YAML, re-validate. If it still fails after two fixes, report the error and stop before image generation (same limit as `/run-local-pipeline`).
 - **Image generation failure**: Report the error and suggest:
   ```
   /run-pipeline infographic $SOURCE $OUTPUT_DIR --from images

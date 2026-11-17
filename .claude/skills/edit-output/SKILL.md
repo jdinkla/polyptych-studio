@@ -40,7 +40,7 @@ Tasks that depend on the edited task will need re-running. Here are the downstre
 ### Slide Pipeline
 ```
 task1 → task2, task3, task4, task5, task6, task7
-task2 → task3, task4, task5, task6
+task2 → task3, task4, task5, task6 (and task7 for fiction: character_canon)
 task3 → task4, task6
 task4 → task5, task6
 task5 → task6, task7
@@ -63,9 +63,12 @@ Read the task YAML file from `$OUTPUT_DIR/<output-file>`.
 
 If the file doesn't exist, report it and stop.
 
+Copy it to `<output-file>.bak` before changing it. `generated/` is gitignored,
+so git cannot restore the original.
+
 ### Step 2: Read the Pydantic Model
 
-Read the model class definition from `src/polyptych/models.py` to understand the schema constraints:
+Read the model class definition from `src/polyptych/models/slide.py` (slide tasks) or `src/polyptych/models/infographic.py` (infographic tasks) to understand the schema constraints:
 - Required fields and types
 - Nested model structures
 - Value constraints (min/max, enums, list lengths)
@@ -82,9 +85,29 @@ Based on the change description, modify the YAML data. Common edit patterns:
 
 Preserve all fields that aren't being changed. Don't reformat or restructure unchanged data.
 
-### Step 4: Validate
+Some fields are filled by code, not by the model; change their inputs and
+recompute them rather than editing them by hand:
 
-Run schema validation:
+- **task2 / task4** `word_count`, `original_text_start`, `compression_applied`
+  derive from paragraph ranges and summaries. After changing those, rerun the
+  post-processing snippet in `/run-local-task` Step 8.
+- **task7** `full_prompt` and `sections.text_elements` are assembled from the
+  sections and from task6's slide text. Edit `sections` / `generation_notes`
+  (and on-slide text in task6), then rebuild with
+  `uv run python -c "from polyptych.tasks.task_07_prompts import finalize_local_draft; finalize_local_draft('$OUTPUT_DIR')"`,
+  which keeps the recorded `prompt_provider`. The image stage sends
+  `full_prompt`, so a sections edit without this step changes nothing. For a
+  deck generated with `--visuals-only`, pass `visuals_only=True` too, or the
+  rebuild injects slide text.
+- **i2** `full_prompt` is model-authored; edit it directly.
+
+### Step 4: Save
+
+Write the modified YAML back to the output file, overwriting the original.
+
+### Step 5: Validate
+
+Run schema validation on the saved file:
 
 ```bash
 uv run polyptych validate $OUTPUT_DIR $TASK_NAME
@@ -97,9 +120,7 @@ If validation fails:
 
 After saving, also run directory-level validation (`uv run polyptych validate $OUTPUT_DIR --json`): with 2+ task files present it performs cross-task checks (dangling scene_beat_ids, slide-set mismatches, out-of-range paragraph references, ...), which catch edits that broke references *between* files — e.g. removing a scene beat that a task4 allocation still cites.
 
-### Step 5: Save
-
-Write the modified YAML back to the output file, overwriting the original.
+If you cannot make it validate, restore the `.bak` copy and report the error.
 
 ### Step 6: Identify Downstream Impact
 
@@ -115,21 +136,30 @@ Build the command to re-run downstream tasks. The earliest downstream step is wh
 
 ```
 To re-run affected downstream tasks:
-  just <target> SOURCE OUTPUT STYLE --from <earliest-affected-step>
+  just gen <deck|infographic> SOURCE --output-dir OUTPUT --style STYLE \
+      --image-preset <preset> --from <earliest-affected-step>
 
 Or selectively re-run specific tasks:
   /run-local-task <task-name> <output-dir>
   /run-pipeline <pipeline> <source> <output-dir> --from <step> --to <step>
 ```
 
+Use the preset recorded in `manifest.yaml` (`image_provider` / `image_quality`)
+when there is one, otherwise `openai-low`.
+
 If only the images step is affected (e.g., editing image prompts in task7/i2), suggest:
 ```
   /run-pipeline <pipeline> <source> <output-dir> --from images
 ```
 
+Existing images may survive that: the infographic image stage skips variants
+whose image exists, and the deck stage does so in concurrent mode unless
+`--force`. Name the slides to redo with `--slides`, and for an infographic
+move the old `images/infographic-vN.*` aside first.
+
 ## Notes
 
-- Always back up the original file mentally — if the edit goes wrong, the user can recover from git
+- Delete the `.bak` copy once the user is satisfied with the edit
 - For large edits (e.g., restructuring all slides), consider whether `/run-local-task` to regenerate the entire task would be faster than manual editing
 - When editing list items (slides, scenes, beats), be careful about maintaining consistent numbering and cross-references
 - If the change affects counts (e.g., adding slides), downstream tasks that reference the count may produce inconsistent output — flag this

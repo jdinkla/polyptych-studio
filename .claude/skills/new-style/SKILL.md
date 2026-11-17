@@ -11,7 +11,7 @@ You are a visual art director and prompt engineer. Your task is to create a new 
 
 ## Context
 
-Style presets live under `prompts/style-transfer/<category>/<preset-name>.md` as pure Markdown (no YAML frontmatter). They are loaded by stem name (e.g., `--style anime-dark` resolves to `prompts/style-transfer/anime/anime-dark.md`) and injected into image generation prompts. Categories present: `anime/`, `editorial/`, `infographic/`, `noir/`, `period-art/`.
+Style presets live under `prompts/style-transfer/<category>/<preset-name>.md` as pure Markdown (no YAML frontmatter) and are injected into image generation prompts. `polyptych deck|infographic --style` takes the file path; the pipeline skills and `pixbridge style-transfer --style` also accept the stem (e.g. `anime-dark` → `prompts/style-transfer/anime/anime-dark.md`). An image with the same stem next to the `.md` (`.png/.jpg/.jpeg/.webp`) is sent as a reference image by providers that support references. Categories present: `anime/`, `editorial/`, `infographic/`, `noir/`, `period-art/`.
 
 ## Arguments
 
@@ -25,8 +25,9 @@ If arguments are missing, ask the user for:
 ## Process
 
 1. **Read 2 existing presets** for calibration — one comprehensive and one lean:
-   - Comprehensive: `prompts/style-transfer/noir/cinematic-illustrative-noir.md`
+   - Comprehensive: `prompts/style-transfer/editorial/scholarly-monograph.md` (~145 lines, follows the template below)
    - Lean: `prompts/style-transfer/anime/anime-dark.md` (~35 lines)
+   - For an infographic style, calibrate against `prompts/style-transfer/infographic/semi-flat-vector.md` instead; the infographic presets use their own layout (Core Characteristics, then a Style Transfer Prompt with LIGHTING / STYLE / COLOR / FORBIDDEN)
 2. **Ask the user** whether they want a comprehensive or lean preset, if not obvious from the brief. Also decide the target category subdirectory (`anime/`, `editorial/`, `infographic/`, `noir/`, `period-art/`) — infographic styles go under `infographic/`, essay/slide styles under `editorial/`.
 3. **Generate the preset** following the template below.
 4. **Write it** to `prompts/style-transfer/<category>/$0.md`.
@@ -88,7 +89,7 @@ If included, list 4-8 key environment types with visual descriptions.
 What does the viewer feel? What subtext runs beneath every image?
 The tension or paradox that gives the style its character.
 
-## Storytelling Function (optional — include for story-driven styles)
+## Narrative Function (optional — include for story-driven styles)
 How each image serves the story. What role does the visual style play in meaning-making?
 
 ## Text Treatment (optional — include if typography matters)

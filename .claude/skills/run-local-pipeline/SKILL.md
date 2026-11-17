@@ -38,7 +38,7 @@ Dependencies:
 - task6: [task1, task2, task3, task4, task5]
 - task7: [task1, task5, task6]
 
-Image handoff: `just gen deck $SOURCE --output-dir $OUTPUT_DIR --style $STYLE --image-preset gem --pipeline-preset fast --from images`
+Image handoff: `just gen deck $SOURCE --output-dir $OUTPUT_DIR --style $STYLE --image-preset openai-low --pipeline-preset fast --from images` (the project default for real runs; use `gem` for Gemini or `openai-high` for text-heavy slides)
 
 ### infographic
 ```
@@ -107,8 +107,9 @@ Follow the exact process defined in the `/run-local-task` skill:
 5. **Read the source essay** from the output directory
 6. **Generate YAML** conforming to the schema
 7. **Write** to `$OUTPUT_DIR/<output-file>`
-8. **Validate** with `uv run polyptych validate $OUTPUT_DIR $TASK_NAME`
-9. **Retry once** on validation failure — read the error, fix the YAML, re-validate
+8. **Apply the CLI's post-processing** per `/run-local-task` Step 8: the snippet after task2 (`word_count`) and task4 (`original_text_start`, `compression_applied`), `finalize_local_draft()` after task7
+9. **Validate** with `uv run polyptych validate $OUTPUT_DIR $TASK_NAME`; on failure, read the error, fix the YAML, re-validate (see Error Handling for the limit)
+10. **Record the author** (see "Persist local authorship" below)
 
 ### Step 4: Write manifest.yaml
 
@@ -146,10 +147,10 @@ The per-pipeline "Image handoff" commands documented in the DAG sections are ref
 
 Task 6 loads a genre-specific prompt variant based on the genre from task1 output:
 - Base prompt: `prompts/tasks/task-06-slide-specification.md`
-- If genre is `fiction`: tries `prompts/tasks/task-06-slide-specification-fiction.md` first
+- The code tries `prompts/tasks/task-06-slide-specification-<genre>.md` first; `-fiction` is the only variant that exists, so `fiction` uses it
 - Falls back to base if the variant file doesn't exist
 
-**You must read the task1 output first** to determine the genre, then load the correct prompt file.
+Read the task1 output before task6 so you load the template the CLI would.
 
 ### 2. Style Preset Injection
 
@@ -176,11 +177,11 @@ The CLI versions of the prompt-generation tasks (task7, i2) inject `prompts/prov
 
 1. Determine the target image provider: an explicit provider/image-preset stated by the user > the provider implied by the pipeline's image-handoff default above (`gem`/`gem-2k` → gemini; `openai-*` → openai; `xai` → xai).
 2. Read `prompts/providers/<provider>-best-practices.md` and apply its guidance when writing the image prompts.
-3. **task7 only**: set the top-level `prompt_provider: <provider>` field in `task7-prompts.yaml`. The pipeline records this field on CLI runs too, and warns at image time when images are generated with a different provider (the warning suggests re-running task7 to retune the prompts).
+3. **task7 only**: record the provider as the top-level `prompt_provider` in `task7-prompts.yaml`; `finalize_local_draft(..., provider='<provider>')` stamps it. The pipeline records this field on CLI runs too, and warns at image time when images are generated with a different provider (the warning suggests re-running task7 to retune the prompts).
 
 ## Error Handling
 
-- **Validation failure**: Read the error, fix the YAML, re-validate. Up to 2 attempts per task. If still failing after 2 retries, report the error and stop — don't continue to dependent tasks.
+- **Validation failure**: Read the error, fix the YAML, re-validate. If it still fails after two fixes, report the error and stop; dependent tasks would build on a broken input.
 - **Missing source file**: Ask the user for the correct path.
 - **Missing dependency output**: This shouldn't happen since we execute in DAG order, but if a dependency file is missing (e.g., corrupted), report it and stop.
 - **Invalid pipeline name**: List the two valid pipeline names (`slide`, `infographic`) and ask again.
@@ -199,7 +200,7 @@ Generates task1 through task7 in `generated/my-essay-slide/` and reports complet
 ```
 Generates the same text tasks, then additionally suggests the image-generation command so the user can review YAML before paying for images:
 ```
-just gen deck sources/my-essay.md --output-dir generated/my-essay-slide/ --style prompts/style-transfer/editorial/scholarly-monograph.md --image-preset gem --pipeline-preset fast --from images
+just gen deck sources/my-essay.md --output-dir generated/my-essay-slide/ --style prompts/style-transfer/editorial/scholarly-monograph.md --image-preset openai-low --pipeline-preset fast --from images
 ```
 
 ### Infographic with style and critique
@@ -219,7 +220,7 @@ If task1–task4 already exist and validate, skips them and starts from task5.
 - This skill follows the exact same per-task process as `/run-local-task` — it just chains the tasks automatically based on the pipeline DAG.
 - The `/infographic` skill is a specialized equivalent of `/run-local-pipeline infographic` that also runs image generation. Use `/infographic` if you want images included; use `/run-local-pipeline infographic` if you only want the text tasks.
 - For image generation after text tasks, use the suggested `just` command or `/run-pipeline <pipeline> $SOURCE $OUTPUT_DIR --from images`.
-- All text tasks are well within the active coding agent's capabilities. The batched task A1 is the most demanding due to length, but generating it in a single pass avoids the complexity of batch merging.
+- All text tasks are within the active coding agent's capabilities; task2, task4, and task6 need the most care (see the quality guidance in `/run-local-task`).
 
 ### Persist local authorship
 

@@ -42,7 +42,7 @@ If `$ARGUMENTS/manifest.yaml` exists, read it to extract:
 - Style preset used
 - Image provider and model
 - Timestamp
-- `mode: local` — the directory was produced by a local skill run (`run-local-pipeline`, `run-local-task`, or `infographic`): text-task YAMLs were agent-generated (`models: agent-local`), image settings are absent until a CLI image run overwrites the manifest, and `tasks_completed` lists the finished text tasks
+- `mode: local` — the directory was produced by a local skill run (`run-local-pipeline`, `run-local-task`, or `infographic`): text-task YAMLs were agent-generated (`models: agent-local`), image settings are absent until a CLI image run adds them (it merges into the existing manifest and keeps the recorded text authors), and `tasks_completed` lists the finished text tasks
 
 ### Step 3: Detect Pipeline Type and Count Outputs
 
@@ -53,7 +53,7 @@ Determine the pipeline type from which files are present:
 | **Slide** | `task1-genre.yaml` or `task4-content.yaml` | `slide-NN.{jpg,png}` |
 | **Infographic** | `task-i0-analysis.yaml` or `task-i1-design.yaml` | `infographic-vN.{jpg,png}` |
 
-Count images in `$ARGUMENTS/images/` and prompt files in `$ARGUMENTS/prompts/`.
+Count images in `$ARGUMENTS/images/` and prompt files in `$ARGUMENTS/prompts/`. Only CLI runs write `prompts/` (per-slide or per-variant copies); local runs keep the prompts in `task7-prompts.yaml` / `task-i2-prompts.yaml` alone, which is also what the image stage reads, so an empty `prompts/` is not a gap.
 
 ### Step 4: Summarize Key Outputs
 
@@ -61,11 +61,11 @@ Read task YAML files to extract headline information. Be selective — only read
 
 | Task File | Key Info to Extract |
 |-----------|-------------------|
-| `task1-genre.yaml` | Genre classification, essay type |
-| `task3-structure.yaml` | Number of slides, structure type |
-| `task-i0-analysis.yaml` | Content analysis summary |
+| `task1-genre.yaml` | `genre`, `confidence` |
+| `task3-structure.yaml` | `slide_count`, `arc_visualization.type` |
+| `task-i0-analysis.yaml` | `title`, `content_structure.primary_pattern` and `section_count`, number of `key_points` |
 
-Don't read entire files — use `yaml.safe_load()` and extract just the top-level keys.
+Don't read entire files into the report — load them with `yaml.safe_load()` and extract just these fields.
 
 ### Step 5: Report
 

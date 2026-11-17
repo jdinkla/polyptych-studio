@@ -14,10 +14,11 @@ You handle auto-resume, provider selection, and post-run status reporting.
 ## Arguments
 
 Parse from `$ARGUMENTS`:
-- **pipeline**: `deck` (slide) or `infographic`
+- **pipeline**: `deck` or `infographic`. Accept `slide` as a synonym for `deck` (other skills name the slide pipeline `slide`); the CLI subcommand is `deck`.
 - **source**: path to source markdown file
 - **output-dir**: path to output directory
-- **--provider** (optional): gemini (default for deck), openai, xai
+- **--provider** (optional): openai, gemini, xai, vertex. Without it, use `--image-preset openai-low` (the project default for real runs, see CLAUDE.md "Default providers")
+- **--image-preset** (optional): an explicit preset name; it wins over the provider mapping in Step 3
 - **--style** (optional): style preset path or name
 - **--from** (optional): step to resume from
 - **--to** (optional): step to stop at
@@ -42,8 +43,12 @@ the starting step from both validation and the requested outcome:
   and cross-task findings before running dependent tasks; do not treat an
   invalid checkpoint as completed.
 - If all expected text tasks are valid and `next_step` is null, preserve those
-  checkpoints. For a request to generate images, use `--from images`; the image
-  stage skips existing outputs and generates missing ones unless forced.
+  checkpoints. For a request to generate images, use `--from images`. Whether
+  existing images are kept depends on the mode (see `src/polyptych/pipeline_task.py`
+  and `pipeline_infographic.py`): the infographic image stage always skips
+  variants whose image exists; the deck image stage skips existing slides only
+  in concurrent mode (`--pipeline-preset fast` or `--concurrent`, unless
+  `--force`), and without concurrency regenerates every selected slide.
 - If the requested outputs already exist, report completion without rerunning
   the pipeline. Determine expected images from the final prompt output and any
   requested slide/variant selection; a null `next_step` alone is insufficient.
@@ -68,12 +73,19 @@ just gen <pipeline> <SOURCE> --output-dir <OUT> [--style <STYLE>] \
 
 | Preset | Provider / Size / Aspect | Best for |
 |--------|-------------------------|----------|
-| `gem` | gemini, 1K, 16:9 | slide decks, quick iterations |
-| `gem-2k` | gemini, 2K, 16:9 | infographic (text legibility) |
-| `openai-low` | openai, 1536x1024, low | first-pass exploration |
+| `openai-low` | openai, 1536x1024, low | default for real runs; first-pass exploration |
 | `openai-medium` | openai, 1536x1024, medium | volume work |
 | `openai-high` | openai, 1536x1024, high | text-heavy slides, infographic |
+| `gem` | gemini, 1K, 16:9 | slide decks, quick iterations |
+| `gem-2k` | gemini, 2K, 16:9 | infographic (text legibility) |
+| `gem-lite` | gemini, 1K, 16:9, `gemini-3.1-flash-lite-image` | cheapest/fastest Gemini; 1K only |
 | `xai` | xai, 16:9 | xAI experiments |
+| `flare-{low,medium,high,xhigh,max}` | openai, `gpt-image-2.5-flare`, 1536x1024, named quality | GPT Image 2.5 Flare, model pinned explicitly |
+| `sunburst-{low,medium,high,xhigh,max}` | openai, `gpt-image-2.5-sunburst`, 1536x1024, named quality | GPT Image 2.5 Sunburst, model pinned explicitly |
+
+The `openai-*` presets set no model and follow `image_model_config.yaml`
+(currently `gpt-image-2.5-sunburst`). `xhigh` and `max` need GPT Image 2.5.
+`image-presets.yaml` is the authority; read it if a name here does not resolve.
 
 **Pipeline presets** (defined in `pipeline-presets.yaml`, scoped per pipeline):
 
@@ -84,17 +96,21 @@ just gen <pipeline> <SOURCE> --output-dir <OUT> [--style <STYLE>] \
 
 ### Step 3: Default Picker (provider → image preset)
 
-Map pipeline + provider to the default presets:
+Map pipeline + provider to the default presets. An explicit `--image-preset`
+from the user wins over this table.
 
-| Pipeline | provider=gemini (default) | provider=openai | provider=xai |
-|----------|--------------------------|-----------------|--------------|
-| deck | `--image-preset gem --pipeline-preset fast` | `--image-preset openai-low --pipeline-preset fast` | `--image-preset xai` |
-| infographic | `--image-preset gem-2k` | `--image-preset openai-high` | — |
+| Pipeline | no provider / provider=openai | provider=gemini | provider=xai | provider=vertex |
+|----------|-------------------------------|-----------------|--------------|-----------------|
+| deck | `--image-preset openai-low --pipeline-preset fast` | `--image-preset gem --pipeline-preset fast` | `--image-preset xai` | `--provider vertex` (no preset) |
+| infographic | `--image-preset openai-low` | `--image-preset gem-2k` | `--image-preset xai` | `--provider vertex` (no preset) |
+
+For a quality upgrade on OpenAI, `openai-high` suits text-heavy slides and
+infographics.
 
 ### Step 4: Resolve Style
 
 If `--style` is provided:
-- Bare name (e.g., `ghibli`) → glob `prompts/style-transfer/*/<name>.md` (presets live in category subdirectories like `anime/`, `editorial/`, `noir/`); if zero or multiple matches, list the candidates and ask
+- Bare name (e.g., `anime-dark`) → glob `prompts/style-transfer/*/<name>.md` (presets live in category subdirectories like `anime/`, `editorial/`, `noir/`); if zero or multiple matches, list the candidates and ask. Pass the resolved path: the CLI's `--style` takes a file path, not a name
 - Already a path → use as-is
 - Not provided → check `manifest.yaml` in the output dir for the previously used style
 
@@ -106,19 +122,25 @@ Compose the command:
 
 ```bash
 just gen deck sources/essay.md --output-dir generated/essay \
-    --style prompts/style-transfer/editorial/painterly.md \
-    --image-preset gem --pipeline-preset fast
+    --style prompts/style-transfer/editorial/scholarly-monograph.md \
+    --image-preset openai-low --pipeline-preset fast
 ```
 
 For `--from` / `--to` / `--slides`, append directly — the
-`gen` target is a passthrough:
+`gen` target is a passthrough. To regenerate existing slides under
+`--pipeline-preset fast`, add `--force`; concurrent mode otherwise skips slides
+whose image already exists:
 
 ```bash
 just gen deck sources/x.md --output-dir generated/x \
     --style prompts/style-transfer/editorial/scholarly-monograph.md \
     --image-preset openai-low --pipeline-preset fast \
-    --from images --slides 12,15
+    --from images --slides 12,15 --force
 ```
+
+`--force` applies only with concurrency and only to the selected slides. The
+infographic subcommand has no `--force`; to regenerate a variant's image, move
+its `images/infographic-vN.*` file aside first.
 
 #### Codex, `direnv`, and provider credentials
 
@@ -152,13 +174,13 @@ selected provider first; do not merely relabel prompts that have not been
 tuned against that provider's guidance.
 
 Common error patterns:
-- `Error: Unknown image preset 'foo'` — typo; the message includes a "did you mean" suggestion
+- `Error: Unknown image preset: 'foo'` — typo; the message includes a "did you mean" suggestion and the available names
 - `Error: Source file not found` — wrong source path
 - `API key required for <provider>` — retry via `direnv exec .` after a
   no-output presence check; if GPG is sandbox-blocked, request escalation
 - `ContentBlockedError` — content safety filter, may need prompt adjustment
 - `APIError` / `429` — rate limiting, suggest reducing concurrency
-- `ValidationError` — corrupted intermediate output, suggest `--force` or manual fix
+- `ValidationError` — corrupted intermediate output; re-run from that task (`--from <task>`) or fix it with `/edit-output`. `--force` does not help here: it only affects prompt/image files in concurrent mode
 
 ### Step 6: Post-Run Status
 

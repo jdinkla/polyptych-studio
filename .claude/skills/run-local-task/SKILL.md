@@ -31,8 +31,15 @@ This maps each task to its prompt template, Pydantic model class, output filenam
 | task3 | `prompts/tasks/task-03-structure-planning.md` | `Task3Output` | `task3-structure.yaml` | task1, task2 |
 | task4 | `prompts/tasks/task-04-content-allocation.md` | `Task4Output` | `task4-content.yaml` | task1, task2, task3 |
 | task5 | `prompts/tasks/task-05-visual-design.md` | `Task5Output` | `task5-design.yaml` | task1, task2, task4 |
-| task6 | `prompts/tasks/task-06-slide-specification.md` | `Task6Output` | `task6-slides.yaml` | task1, task2, task3, task4, task5 |
-| task7 | `prompts/tasks/task-07-image-generation.md` | `Task7Draft`, finalized to `Task7Output` (see Notes) | `task7-prompts.yaml` | task1, task5, task6 |
+| task6 | `prompts/tasks/task-06-slide-specification.md`, or its genre variant (see below) | `Task6Output` | `task6-slides.yaml` | task1, task2, task3, task4, task5 |
+| task7 | `prompts/tasks/task-07-image-generation.md` | `Task7Draft`, finalized to `Task7Output` (see Notes) | `task7-prompts.yaml` | task1, task5, task6 (task2 too for fiction: character canon) |
+
+Task 6 picks its template by the `genre` in `task1-genre.yaml`: the code
+(`load_task_prompt(6, genre=...)` in `src/polyptych/prompt_loader.py`) tries
+`prompts/tasks/task-06-slide-specification-<genre>.md` first and falls back to
+the base template. The only variant today is
+`task-06-slide-specification-fiction.md`, so fiction sources use it and every
+other genre uses `task-06-slide-specification.md`.
 
 ### Infographic Pipeline
 
@@ -54,7 +61,7 @@ Find the source essay in this order:
 
 ### Step 2: Read the Prompt Template
 
-Read the prompt template from `prompts/tasks/<prompt-file>.md` per the task registry above.
+Read the prompt template from `prompts/tasks/<prompt-file>.md` per the task registry above. For task6, read `task1-genre.yaml` first to pick the template.
 
 This is the **system prompt** that the external LLM would receive. It describes the task objectives, constraints, and expected output format.
 
@@ -88,19 +95,91 @@ import to the defining module when locating a schema. Inspect:
 
 With all context assembled (system prompt + source essay + dependency outputs + schema), generate the task output as structured YAML.
 
-**Critical rules:**
-- The output MUST be valid YAML
-- The output MUST conform to the Pydantic model schema exactly
-- Use the same field names as defined in the model
+Rules for the output:
+- Valid YAML that conforms to the Pydantic model, with the model's field names
 - Respect all constraints (list lengths, value ranges, enum values)
 - Match the quality expectations described in the prompt template
 - For list fields, generate the expected number of items (e.g., if the task says "one per slide", match the slide count)
 
-Write the YAML output to a temporary string first, then validate before saving.
+### Step 7: Save
 
-### Step 7: Validate
+Write the YAML to `$OUTPUT_DIR/<output-file>` as specified in the task registry,
+creating the directory first if needed (`mkdir -p $OUTPUT_DIR`). The validator
+in Step 9 reads the file from disk, so it has to be written before it can be
+checked.
 
-Run schema validation on the generated output:
+### Step 8: Apply the CLI's Post-Processing
+
+The CLI fills some fields in code after the model answers: word counts, which
+a model cannot make reliably, and the assembled task7 prompts. A local run has
+to do the same, or the output validates but lacks data the CLI would have
+written. The fields, per
+`src/polyptych/tasks/`:
+
+| Task | Filled in code after the model answers | Local action |
+|------|------------------------------------------|--------------|
+| task2 | `structural_analysis.sections[].word_count` (words in the section's paragraph range) | run the snippet below |
+| task4 | `allocations[].body_text.original_text_start` (first 80 characters of the earliest source paragraph) and `compression_applied` (source words / summary words, 2 decimals) | run the snippet below |
+| task7 | `text_elements`, `full_prompt`, negatives folded into `full_prompt`, character identity locks, `prompt_provider` | `finalize_local_draft()` (see Notes) |
+| i2 | each variant's `negative_prompts` folded into `full_prompt` | none: the image stage folds them again for local YAML |
+| task1, task3, task5, task6, i0, i1 | nothing | none |
+
+Do not compute `word_count` or `compression_applied` yourself; leave them out
+and run this after writing task2 or task4. It repeats the code of
+`run_task_02` / `run_task_04`, is safe to run again, and only touches the files
+that exist:
+
+```bash
+uv run python - "$OUTPUT_DIR" "$SOURCE" <<'EOF'
+import sys
+from pathlib import Path
+
+import yaml
+
+from polyptych.models import Task2Output, Task4Output
+from polyptych.text_utils import dump_yaml, parse_paragraphs
+
+out, source = Path(sys.argv[1]), Path(sys.argv[2])
+paragraphs = parse_paragraphs(source.read_text())
+
+
+def words(numbers):
+    return sum(len(paragraphs.get(n, "").split()) for n in numbers)
+
+
+task2 = out / "task2-analysis.yaml"
+if task2.exists():
+    data = Task2Output.model_validate(yaml.safe_load(task2.read_text()))
+    for section in data.structural_analysis.sections:
+        section.word_count = words(section.paragraphs)
+    task2.write_text(dump_yaml(data))
+
+task4 = out / "task4-content.yaml"
+if task4.exists():
+    data = Task4Output.model_validate(yaml.safe_load(task4.read_text()))
+    for alloc in data.allocations:
+        body = alloc.body_text
+        if body and body.source_paragraphs:
+            start = paragraphs.get(min(body.source_paragraphs))
+            if start:
+                body.original_text_start = start[:80]
+            source_words = words(body.source_paragraphs)
+            summary_words = len(body.summary.split())
+            body.compression_applied = (
+                round(source_words / summary_words, 2)
+                if source_words and summary_words
+                else None
+            )
+    task4.write_text(dump_yaml(data))
+EOF
+```
+
+If `run_task_02` or `run_task_04` changes its post-processing, follow the code
+rather than this snippet.
+
+### Step 9: Validate
+
+Run schema validation on the saved output:
 
 ```bash
 uv run polyptych validate $OUTPUT_DIR $TASK_NAME
@@ -108,16 +187,9 @@ uv run polyptych validate $OUTPUT_DIR $TASK_NAME
 
 If validation fails, read the error message, fix the YAML, and try again.
 
-### Step 8: Save
+Then record the task's author (see "Persist local authorship" below).
 
-Write the validated YAML to `$OUTPUT_DIR/<output-file>` as specified in the task registry.
-
-Create the output directory if it doesn't exist:
-```bash
-mkdir -p $OUTPUT_DIR
-```
-
-### Step 9: Report
+### Step 10: Report
 
 After saving, report:
 - Task name and output file path
@@ -135,7 +207,7 @@ After saving, report:
 - `i0` — Content analysis
 - `i1` — Design specification
 - `i2` — Image prompt generation
-- All critique tasks
+- `i2_critique` / `i2_refine` — the infographic prompt self-audit (no output file of their own; the refine step fixes `task-i2-prompts.yaml` in place, see the `/infographic` skill, Step 4.5)
 
 **Tasks that are harder locally** (require deep analysis, long-form reasoning):
 - `task2` — Source analysis (deep reading comprehension)
@@ -146,7 +218,6 @@ For harder tasks, consider whether external LLM execution via `/run-pipeline` mi
 
 ## Notes
 
-- Always create the output directory before writing: `mkdir -p $OUTPUT_DIR`
 - The YAML must use the exact field names from the Pydantic model, not the prompt template's natural language descriptions
 - If the prompt template references "sections" but the model uses "slides", use "slides"
 - For tasks with critique/refine cycles, you can run the base task locally and optionally self-critique before saving

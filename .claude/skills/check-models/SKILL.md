@@ -14,7 +14,7 @@ Map the argument to a search scope. Each provider may appear in `model_config.ya
 | Argument            | Text entries (`model_config.yaml`) | Image entries (`image_model_config.yaml`) | Search hints                                     |
 |---------------------|------------------------------------|-------------------------------------------|--------------------------------------------------|
 | `gemini`            | `providers.gemini`                 | `providers.gemini`, `providers.x_gemini`  | `site:ai.google.dev` Gemini models, API ids     |
-| `openai` / `gpt`    | `providers.openai`                 | `providers.openai`                        | `site:developers.openai.com` models, gpt-image (NOT `platform.openai.com` — that host blocks WebFetch with 403) |
+| `openai` / `gpt`    | `providers.openai`                 | `providers.openai`                        | `site:developers.openai.com` models, gpt-image (not `platform.openai.com`, which returns 403 to WebFetch) |
 | `xai` / `grok`      | `providers.xai`                    | `providers.xai`                           | `site:docs.x.ai` Grok / grok-imagine models — pages are often skeletal; lean on WebSearch result snippets, not WebFetch |
 | `anthropic` / `claude` | `providers.anthropic`           | (none — no image gen)                     | `site:platform.claude.com` models (the old `docs.anthropic.com` URL 301-redirects to `platform.claude.com/docs/en/...`) |
 | `vertex`            | `providers.vertex`                 | `providers.vertex`                        | Vertex AI model garden — Gemini ids on Vertex   |
@@ -86,7 +86,7 @@ If no argument is given, treat it as `all`. If a non-empty argument doesn't matc
    - `✗ deprecated` — current id is deprecated or removed
    - `? unknown` — couldn't determine status
 
-6. **If updates are available**, show the exact YAML changes needed for the affected file(s) as a diff, but **do NOT apply them automatically**. Ask the user whether to apply. After applying, verify with a live smoke call per changed model (fast and thinking tier) — unit tests mock the SDKs and cannot catch rejected parameters.
+6. **If updates are available**, show the exact YAML changes needed for the affected file(s) as a diff and ask the user whether to apply them; a model swap changes every task on that tier, so it is the user's call. After applying, verify with a live smoke call per changed model (fast and thinking tier) — unit tests mock the SDKs and cannot catch rejected parameters.
 
 ## Important Notes
 

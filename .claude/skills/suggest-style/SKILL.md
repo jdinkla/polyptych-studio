@@ -11,10 +11,10 @@ You are an art director. Given a source text (and optionally the pipeline it wil
 
 ## Arguments
 
-- `$1` (required) = path to the source text (e.g., `sources/boyds-agent.md`)
-- `$2` (optional) = target pipeline (`slide`, `infographic`). If omitted, recommend across all categories; if given, prioritize the matching style category but still surface strong cross-category options.
+- `$0` (required) = path to the source text (e.g., `sources/boyds-agent.md`)
+- `$1` (optional) = target pipeline (`slide`, `infographic`). If omitted, recommend across all categories; if given, prioritize the matching style category but still surface strong cross-category options.
 
-If `$1` is missing, ask for it. If the file does not exist, say so and stop.
+If `$0` is missing, ask for it. If the file does not exist, say so and stop.
 
 ## Process
 
@@ -92,7 +92,7 @@ Output exactly this structure. No preamble, no postscript beyond the next-step l
 
 - **Be discriminating.** Five "Good" rows is a failure. Most texts have only 1–2 genuinely strong matches.
 - **Ground each rationale in the text.** Cite a specific feature ("interwar setting", "no named characters", "data-density of three subagents and a checklist"). Generic rationales are not useful.
-- **Respect the pipeline.** If `$2` is given, prefer presets from the matching category unless a cross-category preset is meaningfully better — and say so when you cross over.
+- **Respect the pipeline.** If `$1` is given, prefer presets from the matching category unless a cross-category preset is meaningfully better — and say so when you cross over.
 - **Propose new only when warranted.** Do not invent a new style just because you can. Use it when the catalog's best is Fair, or when the source has a genuinely uncovered aesthetic.
 - **No hedging.** Omit anything you'd rate Poor.
 - **No emojis** in the output unless the user asks for them.
