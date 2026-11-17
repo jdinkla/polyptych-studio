@@ -226,6 +226,13 @@ def cross_validate_slide(output_dir: Path) -> list[Finding]:
                         and alloc.quote.source_paragraph is not None
                     ):
                         refs.append((f"{label} quote", alloc.quote.source_paragraph))
+                    if (
+                        alloc.callout is not None
+                        and alloc.callout.source_paragraph is not None
+                    ):
+                        refs.append(
+                            (f"{label} callout", alloc.callout.source_paragraph)
+                        )
                     refs.extend(
                         (f"{label} body_text", p)
                         for p in alloc.body_text.source_paragraphs

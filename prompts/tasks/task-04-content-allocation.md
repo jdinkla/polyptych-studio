@@ -36,6 +36,9 @@ allocations:
     quote:
       text: string | null
       source_paragraph: int | null
+    callout:                         # null unless a passage is routed here (see Callout Routing)
+      text: string | null
+      source_paragraph: int | null
     key_metaphor: string | null      # For essays - metaphor to visualize
     scene_beat_id: string | null     # For fiction - reference to Task 2 scene beat
     labels: [string] | null
@@ -254,7 +257,7 @@ Slides with role `atmosphere` are image-dominant sensory experiences. They shoul
 
 ## Callout Routing
 
-When Task 2 marks a passage with `suggested_usage: "callout"`, route that text to the `callout` field rather than `quote`. Callouts are pull-quotes with distinct visual treatment — they are visually more prominent than standard quotes and should contain the most striking or memorable phrases from the source.
+When Task 2 marks a passage with `suggested_usage: "callout"`, route that text to the `callout` field (`text` plus its `source_paragraph`) rather than `quote`. Callouts are pull-quotes with distinct visual treatment — they are visually more prominent than standard quotes and should contain the most striking or memorable phrases from the source. Give a slide a callout or a quote, not both: the slide shows one featured line, and two would compete for the same space. Leave `callout` null on slides without a routed passage.
 
 ---
 

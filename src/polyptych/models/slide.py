@@ -366,6 +366,10 @@ class SlideAllocation(BaseModel):
     subheadline: SubheadlineContent | None = None
     body_text: BodyTextContent
     quote: QuoteContent | None = None
+    # Pull-quote routed from a task2 passage with suggested_usage "callout";
+    # carried to task6 content.callout, which task7 renders with the design
+    # system's callout treatment. Same shape as a quote.
+    callout: QuoteContent | None = None
     key_metaphor: str | None = None  # For essays - the metaphor to visualize
     scene_beat_id: str | None = None  # For fiction - reference to Task 2 scene beat
     labels: list[str] | None = None

@@ -122,6 +122,7 @@ slides:
       subheadline: string | null
       body_text: string | null
       quote: string | null
+      callout: string | null
       labels: [string] | null
 
     layout:
@@ -176,6 +177,11 @@ slides:
 - Maximum 25 words
 - Write the quote text without wrapping quotation marks; the pipeline adds them. Quotation marks inside the text (dialogue within a longer passage) stay
 - Attribution optional
+
+### Callout Rules
+- Maximum 25 words
+- Fill `callout` when the slide's Task 4 allocation carries one, and use that text: it is the line of dialogue or narration singled out as the most striking, and the image sets it apart with the design system's callout treatment. Otherwise leave it null.
+- Use `callout` or `quote` on a slide, not both, so the slide has one featured line
 
 ### Labels Rules
 - ALL CAPS or Small Caps

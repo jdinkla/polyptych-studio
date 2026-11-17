@@ -83,7 +83,7 @@ slides:
 - Maximum 25 words
 - At most 1 callout per slide
 - Visually distinct from body text — uses design system's callout treatment
-- Reserved for the most striking or memorable phrases from the source
+- Reserved for the most striking or memorable phrases; when the slide's Task 4 allocation carries a `callout`, use that text
 - Do not use both `callout` and `quote` on the same slide
 
 ### Labels Rules
