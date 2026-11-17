@@ -184,7 +184,7 @@ A philosophical or ethical argument in essay form, driven by definitions, taxono
 
 ## Decision Rules
 
-1. **If confidence < 0.6**: Flag for human review before proceeding
+1. **If confidence < 0.6**: Still choose the most likely genre, and report the low value in `confidence`. The pipeline runs on without stopping and logs the confidence, so a low value is how a reader notices a doubtful classification
 2. **If signals from multiple genres**: Choose genre with strongest signal cluster
 3. **If personal essay with systems vocabulary**: Check if systems are metaphorical (personal) or literal (policy)
 4. **If analytical with first-person**: Check if "I" is experiencing subject (personal) or analytical voice (analytical)
@@ -326,7 +326,7 @@ If text uses first-person but has fictional elements:
 ### Unknown Genre
 If no clear signals:
 - Default to `analytical_critique` with confidence 0.5
-- Flag for human review
+- The low `confidence` marks the classification as a guess; there is no separate field for flagging it
 
 ---
 

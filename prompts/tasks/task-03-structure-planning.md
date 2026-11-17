@@ -134,12 +134,13 @@ Act II: Confrontation (slides 4-10)
 Act III: Resolution (slides 11-14+)
   - Climax
   - Falling action
-  - Resolution / Denouement
+  - Resolution / Denouement (only when the source resolves)
 ```
 
-**Typical slide count:** 12-16
-**Formula:** character_count × 2 + plot_points × 1.5
+**Typical slide count:** 12-16 for a full story or chapter; a short scene gets fewer (see Slide Count Calculation)
+**Story formula:** character_count × 2 + plot_points × 1.5
 **Compression approach:** Preserve dialogue and action, cut exposition
+**Ending:** End the deck where the source ends. Use Act III's falling action and resolution only for what the source contains; a story that stops on a cliffhanger or an open question ends on that beat, usually a `climax`, `revelation` or `confrontation` slide, without an added `resolution` slide.
 
 ### Meditative Spiral
 
@@ -244,6 +245,7 @@ title → hook → evidence → evidence → evidence → reframe → evidence �
 ```
 title → hook → build → build → revelation → confrontation → build → climax → resolution
 ```
+(The closing `resolution` applies only when the story resolves; otherwise the sequence ends on the source's last beat.)
 
 **Meditative Spiral typical sequence:**
 ```
@@ -352,6 +354,8 @@ Intensity
 base_slides = source_word_count / (words_per_slide * compression_ratio)
 ```
 
+For fiction, also compute the story formula (character_count × 2 + plot_points × 1.5) and use the smaller of the two results. Every slide needs its own source text, so the word count caps what the story elements suggest.
+
 ### Words Per Slide by Role
 | Role | Typical Words |
 |------|---------------|
@@ -366,7 +370,15 @@ base_slides = source_word_count / (words_per_slide * compression_ratio)
 - +1-2 slides if source has multiple distinct sections
 - +1 slide for each major metaphor to visualize
 - -1-2 slides if source is already concise
-- Min: 8 slides (thematically unified essays), 12 slides (multi-topic). Max: 16 slides
+
+### Bounds and Precedence
+Work in this order:
+1. Compute the formula estimate and apply the adjustment factors.
+2. Keep the result at or below 16 slides. This ceiling holds for every source.
+3. If the result falls below the floor (8 slides for thematically unified essays, 12 for multi-topic sources), raise it to the floor. The bounds win over the formula here, with one exception in step 4.
+4. A short source is the exception to the floor: one without enough distinct moments to give each floor slide its own content. There the source wins: plan one title slide plus one slide per distinct moment (a scene beat for fiction, a section or key point for essays), typically 4-7 slides in total. Splitting one passage across slides or repeating imagery to reach the floor gives a weaker deck than a short one.
+
+The slide ranges in the arc templates above assume a full-length source. For a short deck, keep the order of the acts and give each act fewer slides.
 
 ---
 
@@ -480,9 +492,9 @@ For meditative arcs, Part III (Embodiment) often contains comparative slides whe
 
 Before submitting output, verify:
 
-- [ ] Slide count within 8-16 range (8-10 for unified essays, 12-16 for multi-topic)
+- [ ] Slide count follows Bounds and Precedence: at most 16; at least 8 (unified) or 12 (multi-topic) unless the source is short
 - [ ] First slide is `title` role
-- [ ] Last slide is `resolution` role
+- [ ] Last slide is `resolution` role when the source resolves; otherwise it is the source's final beat
 - [ ] Intensity values are 1-5
 - [ ] Peak slides have intensity 4-5
 - [ ] All source sections mapped to at least one slide

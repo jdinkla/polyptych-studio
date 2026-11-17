@@ -188,9 +188,9 @@ For fiction, the source analysis includes Task 2's `scene_beats`. Each fiction s
 # Task 2 scene_beats output:
 scene_beats:
   - beat_id: "sb_001"
-    scene_description: "Mina enters detective's office, asks about Van Helsing"
-    characters_present: ["Mina Harker", "Mallory"]
-    location: "Mallory's shabby office"
+    scene_description: "Nervous young woman on the edge of the client's chair says 'Van Helsing?' to the detective across the desk"
+    characters_present: ["The Client", "The Detective"]
+    location: "The detective's office, November rain on the window"
     story_function: "hook"
     key_dialogue: "'Van Helsing?' The name dropped onto my desk like a dead moth."
 
@@ -202,8 +202,8 @@ allocations:
       source: "dramatized"
       source_paragraph: 2
     body_text:
-      summary: "She stood in the doorway, rain dripping from her coat..."
-      source_paragraphs: [1, 2]
+      summary: "She sat on the very edge of the client's chair, hands clamped white on a small leather handbag..."
+      source_paragraphs: [1, 2, 3]
     quote:
       text: "'Van Helsing?' The name dropped onto my desk like a dead moth."
       source_paragraph: 2
@@ -229,7 +229,7 @@ key_metaphor: "name as dead moth"
 # RIGHT - treats simile as style
 headline:
   text: "A Visitor with Questions"
-scene_beat_id: "sb_001"  # References "Mina enters office" scene
+scene_beat_id: "sb_001"  # References the "client says Van Helsing" scene
 quote:
   text: "'Van Helsing?' The name dropped onto my desk like a dead moth."
   # Simile preserved in quote for stylistic flavor, but NOT driving image

@@ -612,7 +612,7 @@ visual_style:
 
 ### Enforcement Rule
 
-**The chosen primary style is used on all slides except those explicitly at act boundaries.** Do not mix styles randomly within a presentation.
+**The chosen primary style is used on all slides except those that `transition_rule` names for the secondary style.** Write the rule so that Task 7 can tell from it which slides those are (for example "Secondary style only at act boundaries (slide 1, slide 13)"). Do not mix styles randomly within a presentation.
 
 ---
 
@@ -729,6 +729,12 @@ design_system:
       - "inflows (construction)"
       - "pressure (demand)"
     persistence: 0.67
+
+  visual_style:
+    primary: "documentary_photography"
+    secondary: "technical_illustration"
+    forbidden: ["watercolor", "abstract_art"]
+    transition_rule: "Secondary style for infographic slides (the cistern diagram on slide 4)"
 
   layout_preferences:
     diagram_heavy: true

@@ -63,7 +63,7 @@ visual:
     style_notes: string
 ```
 
-**Canonical names.** When the Task 2 source analysis includes `character_canon`, every `characters_in_frame` entry starts with the exact canonical `name` from that list (a parenthetical for position/state may follow, e.g. `"Mina Harker (doorway, nervous)"`). Task 7 matches these names to embed locked identity descriptions — a misspelled or nicknamed entry breaks the character's visual consistency.
+**Canonical names.** When the Task 2 source analysis includes `character_canon`, every `characters_in_frame` entry starts with the exact canonical `name` from that list (a parenthetical for position/state may follow, e.g. `"The Client (client's chair, nervous)"`). Task 7 matches these names to embed locked identity descriptions — a misspelled or nicknamed entry breaks the character's visual consistency.
 
 ### Scene Selection for Fiction Slides
 
@@ -82,20 +82,20 @@ When creating fiction slide specs, map from the `scene_beats` in the Task 2 sour
 # From Task 2 scene_beat:
 scene_beats:
   - beat_id: "sb_001"
-    scene_description: "Mina enters detective's office"
-    characters_present: ["Mina Harker", "Mallory"]
-    location: "Shabby detective office"
+    scene_description: "Nervous young woman on the edge of the client's chair says 'Van Helsing?' to the detective across the desk"
+    characters_present: ["The Client", "The Detective"]
+    location: "The detective's office, November rain on the window"
     key_dialogue: "'Van Helsing?'"
 
 # To Task 6 image_spec:
 image_spec:
-  subject: "Young woman in 1930s dress at doorway of shabby office"
-  scene_visualized: "Mina Harker enters Mallory's detective office"
-  characters_in_frame: ["Mina Harker (doorway, nervous)", "Mallory (desk, seated)"]
-  camera_angle: "Wide shot from behind desk"
-  key_action: "Mina about to speak, silhouetted in doorway light"
+  subject: "Young woman in a thin blouse on the edge of a client's chair, a detective's desk between her and the viewer"
+  scene_visualized: "The client says the name Van Helsing across the detective's desk"
+  characters_in_frame: ["The Client (client's chair, nervous)", "The Detective (behind desk, seated)"]
+  camera_angle: "Over the detective's shoulder from behind the desk"
+  key_action: "The client speaks, knees together, hands clamped on a small leather handbag"
   mood: "Mysterious, film noir tension"
-  color_temperature: "Amber light from hallway, cool shadows in office"
+  color_temperature: "Cold grey light from the rain-streaked window, warm desk lamp"
   style_notes: "1930s noir, Venetian blind shadows, dust motes"
 ```
 
@@ -352,6 +352,8 @@ How does this slide prepare the audience for what follows?
 
 ## Example Output (Fiction Slides)
 
+The two slides come from a deck for a longer version of the story quoted in the examples above. Slide 1 draws on its opening scene; slide 8 shows a later, invented scene in which the Count appears.
+
 ```yaml
 slides:
   - number: 1
@@ -361,7 +363,7 @@ slides:
       headline: "The Client & The Count"
       subheadline: "A Noir Mystery"
       body_text: null
-      quote: '"Van Helsing?" The name hung in the air like cigarette smoke.'
+      quote: '"Van Helsing?" The name dropped onto my desk like a dead moth.'
       labels: null
 
     layout:
@@ -405,10 +407,10 @@ slides:
     visual:
       image_spec:
         subject: "Silhouette of tall elegant man in warehouse doorway"
-        scene_visualized: "The Count appears, blocking the exit; Detective raises his gun"
-        characters_in_frame: ["The Count (silhouette in doorway)", "Detective (foreground, arm with gun visible)"]
+        scene_visualized: "The Count appears, blocking the exit; the detective raises his gun"
+        characters_in_frame: ["The Count (silhouette in doorway)", "The Detective (foreground, arm with gun visible)"]
         camera_angle: "Low angle looking up at Count for imposing effect"
-        key_action: "The moment of confrontation - Count entering, Detective raising weapon"
+        key_action: "The moment of confrontation - Count entering, the detective raising his weapon"
         mood: "Terrifying, dominating, elegant menace"
         color_temperature: "Backlit amber/yellow streetlights against cold dark interior"
         style_notes: "Chiaroscuro lighting; the Count's eyes should catch light unnaturally. His laugh 'like smoke' informs the ATMOSPHERE (add wisps of fog/dust in light) not a literal smoke image."

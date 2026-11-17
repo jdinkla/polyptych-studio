@@ -356,7 +356,7 @@ When a **Character Canon** block is present in this context (fiction sources), c
 ### Pre-Generation Checklist
 
 1. **Check primary style:** Most slides use the primary style (80%+)
-2. **Check secondary allowance:** Only slides at act boundaries may use secondary style
+2. **Check secondary allowance:** Use the secondary style only on the slides that the design system's `visual_style.transition_rule` names
 3. **Reject forbidden styles:** Never generate prompts that would produce forbidden styles
 
 ### Style Declaration in Prompt
@@ -374,19 +374,15 @@ STYLE: Photorealistic photography with warm, intimate lighting. This presentatio
 Do NOT use: 3D abstract renders, vector illustrations, technical diagrams.
 ```
 
-### Slide Position Rules
+### Secondary Style Placement
 
-| Slide Position | Allowed Style |
-|----------------|---------------|
-| Title slide | Primary or secondary |
-| Body slides | Primary only |
-| Resolution slides (final act) | Primary or secondary |
+Task 5 sets the deck's `visual_style.transition_rule`, and that rule decides which slides may use `visual_style.secondary`. The rule depends on the genre: act boundaries (title and closing slides) for a personal essay, core dichotomy slides for an analytical critique, climax and key revelation slides for fiction, and so on. Follow the rule as written; when it is the default ("Secondary style only at act boundaries"), the secondary style belongs on the title slide and the closing slides. All other slides use the primary style. When `visual_style.secondary` is null, every slide uses the primary style.
 
 ### Style Consistency Validation
 
 Before outputting prompts for the full presentation:
 - [ ] Count primary style slides (must be ≥80%)
-- [ ] Verify secondary style only at act boundaries
+- [ ] Verify secondary style only on the slides the `transition_rule` names
 - [ ] Confirm no forbidden styles appear in any prompt
 
 ---
@@ -823,9 +819,9 @@ layout:
 
 visual:
   image_spec:
-    scene_visualized: "Nervous young woman enters detective's shabby office"
-    characters_in_frame: ["Mina Harker", "Mallory"]
-    key_action: "Mina says 'Van Helsing?'"
+    scene_visualized: "Nervous young woman on the edge of the client's chair in the detective's office"
+    characters_in_frame: ["The Client", "The Detective"]
+    key_action: "The client says 'Van Helsing?'"
     mood: "Tension, curiosity, vulnerability"
     color_temperature: "Determined by --style transfer"
     style_notes: "Per --style transfer; fallback to cinematic photography"
@@ -841,15 +837,15 @@ arc_position:
 ```yaml
 image_prompt:
   full_prompt: |  # assembled by the pipeline, not written by you
-    GOAL: Opening scene establishing the inciting incident for a fiction slide presentation. A visitor arrives at a detective's office with questions. This is a hook slide - must capture audience attention and establish character dynamics.
+    GOAL: Opening scene establishing the inciting incident for a fiction slide presentation. A visitor sits in a detective's office with a name she is afraid to say. This is a hook slide - must capture audience attention and establish character dynamics.
 
-    SUBJECT: A young woman (Mina Harker) standing nervously in a doorway. She wears period-appropriate clothing, her posture showing hesitation - one hand on the door frame, weight shifted back as if ready to flee. Her mouth is slightly open as if speaking. Across the room, a detective (Mallory) sits behind a cluttered desk, looking up from papers with guarded interest. The power dynamic is clear: she is the supplicant, he the gatekeeper.
+    SUBJECT: A young woman (The Client) sitting on the very edge of the client's chair, knees tight together, hands clamped white on a small leather handbag. Her thin blouse is too light for the weather; her face is drawn from sleepless nights. Her mouth is slightly open as if speaking. Across the desk, a detective (The Detective) sits back in his chair, looking at her with guarded interest. The power dynamic is clear: she is the supplicant, he the gatekeeper.
 
-    COMPOSITION: Medium shot. Mina positioned in the right third of frame, framed by the doorway which creates a natural vignette. Mallory in the left third behind his desk, creating depth and narrative tension between them. The empty center draws the eye between the two figures. Diagonal sight line from Mallory to Mina creates dynamic tension.
+    COMPOSITION: Medium shot. The client positioned in the right third of frame, small in the large chair. The detective in the left third behind his desk, creating depth and narrative tension between them. The desk between them draws the eye from one figure to the other. Diagonal sight line from the detective to the client creates dynamic tension.
 
-    SETTING: A shabby detective's office, 1940s noir - venetian blinds casting striped shadows, cluttered desk with whiskey bottle and overflowing ashtray, filing cabinets, frosted glass door with reversed lettering.
+    SETTING: A detective's office, 1940s noir - venetian blinds casting striped shadows, November rain running down the window, cluttered desk with whiskey bottle and overflowing ashtray, filing cabinets, frosted glass door with reversed lettering.
 
-    LIGHTING: Classic noir lighting - hard key light from window creating dramatic shadows, Mina partially backlit by hallway light creating rim lighting on her silhouette, Mallory's face half in shadow.
+    LIGHTING: Classic noir lighting - cold grey key light from the rain-streaked window creating dramatic shadows, the client's face lit from the side, the detective's face half in shadow.
 
     TEXT ELEMENTS:
     - Headline: "A Visitor with Questions" in large serif bold with drop shadow, lower third, left-aligned
@@ -860,20 +856,20 @@ image_prompt:
     FIDELITY: Cinematic quality. Sharp focus on faces, slight depth of field blur on background elements. Film grain appropriate to style. Fabric textures visible on clothing.
 
     CONSISTENCY: Character appearances must match across all slides featuring them.
-    - Mina Harker: [canonical description copied verbatim from the Character Canon block]
-    - Mallory: [canonical description copied verbatim from the Character Canon block]
+    - The Client: [canonical description copied verbatim from the Character Canon block]
+    - The Detective: [canonical description copied verbatim from the Character Canon block]
     These descriptions lock character identity across all slides.
 
   sections:
-    goal: "Opening scene establishing inciting incident. Visitor arrives with questions. Hook slide to capture attention and establish character dynamics."
-    subject: "Young woman (Mina) in doorway, nervous posture, mouth open as if speaking. Detective (Mallory) behind cluttered desk, looking up with guarded interest. Clear power dynamic."
-    composition: "Medium shot. Mina right third, framed by doorway. Mallory left third behind desk. Empty center creates tension. Diagonal sight line between figures."
-    setting: "Shabby detective's office, 1940s noir - venetian blinds, cluttered desk, filing cabinets, frosted glass door."
-    lighting: "Noir lighting - hard key from window, Mina backlit from hallway, Mallory half in shadow."
+    goal: "Opening scene establishing inciting incident. Visitor sits across the desk with a name she is afraid to say. Hook slide to capture attention and establish character dynamics."
+    subject: "Young woman (The Client) on the edge of the client's chair, hands clamped on a small handbag, mouth open as if speaking. Detective (The Detective) behind cluttered desk, watching with guarded interest. Clear power dynamic."
+    composition: "Medium shot. Client right third, small in the chair. Detective left third behind desk. Desk between them creates tension. Diagonal sight line between figures."
+    setting: "Detective's office, 1940s noir - venetian blinds, rain on the window, cluttered desk, filing cabinets, frosted glass door."
+    lighting: "Noir lighting - cold grey key from the rain-streaked window, client side-lit, detective half in shadow."
     text_elements: null  # injected by the pipeline
     style: "Cinematic noir photography, high contrast, desaturated with selective warm tones."
     fidelity: "Cinematic quality. Sharp focus on faces, depth of field on background. Appropriate film grain. Visible fabric textures."
-    consistency: "Character identity lock: Mina Harker [verbatim from Character Canon], Mallory [verbatim from Character Canon]. Appearances must match across all slides."
+    consistency: "Character identity lock: The Client [verbatim from Character Canon], The Detective [verbatim from Character Canon]. Appearances must match across all slides."
 
   generation_notes:
     aspect_ratio: "16:9"
@@ -885,7 +881,7 @@ image_prompt:
     key_requirements:
       - "Character appearances must match their descriptions exactly"
       - "Power dynamic clear in composition (supplicant vs. gatekeeper)"
-      - "Mina's nervousness visible in posture"
+      - "The client's nervousness visible in posture"
 ```
 
 **Key Decisions:**
@@ -923,7 +919,7 @@ Before submitting output, verify:
 - [ ] **Primary style declared** in STYLE section of prompt
 - [ ] **Forbidden styles listed** in "Do NOT use" directive
 - [ ] **≥80% of prompts** use primary style
-- [ ] **Secondary style** only at act boundaries (title and resolution slides)
+- [ ] **Secondary style** only on the slides the design system's `transition_rule` names
 
 ### Fiction-Specific Validation
 - [ ] **For fiction:** Uses `scene_visualized`, not `metaphor_visualized`

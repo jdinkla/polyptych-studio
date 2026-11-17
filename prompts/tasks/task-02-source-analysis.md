@@ -279,27 +279,29 @@ This is wrong because "like a dead moth" is a SIMILE describing HOW the name lan
 # GOOD: Extracts the actual scene
 scene_beats:
   - beat_id: "sb_001"
-    scene_description: "Nervous young woman enters detective's office, says 'Van Helsing?'"
-    characters_present: ["Mina Harker", "Mallory (narrator)"]
-    location: "Mallory's shabby office"
+    scene_description: "Nervous young woman on the edge of the client's chair says 'Van Helsing?' to the detective across the desk"
+    characters_present: ["The Client", "The Detective"]
+    location: "The detective's office, November rain on the window"
     story_function: "hook"
     key_dialogue: "'Van Helsing?' The name dropped onto my desk like a dead moth."
-    source_paragraphs: [1, 2]
+    source_paragraphs: [1, 2, 3]
 ```
 
-The simile informs MOOD and STYLE, but the CONTENT is: a woman visits and asks about Van Helsing.
+The simile informs MOOD and STYLE, but the CONTENT is: a young woman sits across the detective's desk and says the name Van Helsing. The story never names either character, so the beat uses descriptive labels ("The Client", "The Detective") rather than invented names.
 
 ### Scene Beat Examples by Story Function
 
-| Function | Example Scene |
-|----------|--------------|
-| hook | "Mina Harker enters the detective's shabby office, nervously asks about Van Helsing" |
-| setup | "Mina explains the vampire situation, hands over a foreign letter" |
-| complication | "At the pier, the old man's ship arrives in the fog" |
-| revelation | "Van Helsing opens his case, revealing stakes, crosses, and ancient texts" |
-| confrontation | "Mallory fires point-blank; the Count doesn't flinch" |
-| climax | "Van Helsing presses the crucifix to the Count's hand; smoke rises" |
-| resolution | "The three stand in the dark office, processing what just happened" |
+The first three rows come from the opening scene quoted above. That scene ends on the word "Vampires", so the later rows are invented continuations of the story, shown only to illustrate the remaining functions.
+
+| Function | Example Scene | From |
+|----------|---------------|------|
+| hook | "The young client, perched on the edge of the chair, says the name 'Van Helsing'" | opening scene |
+| setup | "The detective jokes about the name; she insists that Van Helsing is real" | opening scene |
+| revelation | "Asked what kind of trouble she brings, she answers with one word: 'Vampires'" | opening scene |
+| complication | "At the pier, the old man's ship arrives in the fog" | invented continuation |
+| confrontation | "The detective fires point-blank; the Count doesn't flinch" | invented continuation |
+| climax | "Van Helsing presses the crucifix to the Count's hand; smoke rises" | invented continuation |
+| resolution | "The three stand in the dark office, processing what just happened" | invented continuation |
 
 ---
 
@@ -324,6 +326,7 @@ character_canon:
 
 - Derive details from the source text. Where the text is silent, invent one concrete, era- and genre-appropriate detail and keep it stable — vagueness ("average build") causes per-slide re-rolls of the character's look.
 - Use the exact same name strings as `characters_present` in scene_beats.
+- When the source never names a character, use a short descriptive label ("The Client", "The Detective") rather than inventing a name the text does not support.
 - Write compact phrases, not sentences: "gaunt, sharp cheekbones, hooded grey eyes".
 - Omit `character_canon` entirely for non-fiction genres.
 
@@ -331,14 +334,14 @@ character_canon:
 
 ```yaml
 character_canon:
-  - name: "Mina Harker"
-    age: "mid 20s"
-    face: "pale oval face, dark anxious eyes, thin brows"
+  - name: "The Client"
+    age: "early 20s"
+    face: "pale oval face, eyes too big and shadowed from sleepless nights, lips chewed raw"
     hair: "dark brown, pinned back, loose strands at the temples"
     build: "slight, narrow shoulders"
-    costume: "grey wool traveling coat over a high-collared white blouse"
-    distinguishing: "small silver crucifix on a neck chain"
-  - name: "Mallory"
+    costume: "thin white blouse, too light for the November rain"
+    distinguishing: "small leather handbag clutched in white-knuckled hands"
+  - name: "The Detective"
     age: "early 40s"
     face: "weathered, heavy jaw, tired grey eyes"
     hair: "short dark hair, greying at the temples"
