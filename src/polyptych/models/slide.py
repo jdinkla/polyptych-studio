@@ -1,7 +1,7 @@
 """Pydantic models for the slide generation pipeline (Tasks 1-7)."""
 
 from typing import Literal
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, field_validator, model_validator
 
 
 # =============================================================================
@@ -373,6 +373,15 @@ class SlideAllocation(BaseModel):
     key_metaphor: str | None = None  # For essays - the metaphor to visualize
     scene_beat_id: str | None = None  # For fiction - reference to Task 2 scene beat
     labels: list[str] | None = None
+
+    @field_validator("callout", mode="before")
+    @classmethod
+    def _callout_from_plain_string(cls, value: object) -> object:
+        """Accept a bare string, as task4 outputs written before the field
+        had a schema (and models that shorten the form) provide it."""
+        if isinstance(value, str):
+            return {"text": value}
+        return value
 
 
 class Task4Output(BaseModel):

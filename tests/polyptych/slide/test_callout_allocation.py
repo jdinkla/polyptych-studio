@@ -140,3 +140,14 @@ class TestCalloutParagraphCheck:
         assert len(errors) == 1
         assert "slide 1 callout" in errors[0].message
         assert "42" in errors[0].message
+
+
+def test_task4_callout_given_as_plain_string_is_accepted() -> None:
+    data = yaml.safe_load(TASK4_YAML_WITH_CALLOUT)
+    data["allocations"][0]["callout"] = "Some people don't know a joke."
+
+    output = Task4Output.model_validate(data)
+
+    assert output.allocations[0].callout == QuoteContent(
+        text="Some people don't know a joke."
+    )
