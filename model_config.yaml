@@ -40,6 +40,8 @@ tasks:
   i2_critique: thinking   # Prompt audit — must catch what i2 missed
   i2_refine: fast          # Targeted prompt corrections
   # Shared
+  # Unused: no pipeline step or prompt loads the enrichment tier. Kept so the
+  # name stays reserved; tests/polyptych/test_task_registry.py excludes it.
   enrichment: fast   # Prompt enrichment — simple context rewrite
 
 # Per-task output token limits (omit to use model default)

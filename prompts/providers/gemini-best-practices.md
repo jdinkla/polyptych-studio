@@ -27,7 +27,7 @@ Gemini's native image generation works best with **descriptive narrative paragra
 ## Gemini Strengths
 
 - **World knowledge**: Interprets cultural and contextual references well
-- **Advanced text rendering**: Generates legible, stylized text for infographics, diagrams, and marketing assets
+- **Text rendering**: Can render legible, stylized text for infographics, diagrams, and marketing assets; how reliably depends on the model in use
 - **Multi-turn editing**: Iteratively refine images through conversational context
 - **Reference images**: Supports up to 14 reference images (10 objects + 4 characters) for consistency
 - **Abstract concepts**: Translates metaphorical descriptions effectively
@@ -35,21 +35,19 @@ Gemini's native image generation works best with **descriptive narrative paragra
 
 ## Text Rendering
 
-Gemini's image models render text well:
+Gemini's image models can render text directly in images, for infographics, menus, diagrams and marketing assets. How legible it comes out varies between models (the one in use is set in `image_model_config.yaml`), so write prompts that hold up on any of them:
 
-- Generates legible, stylized text directly in images
-- Works well for infographics, menus, diagrams, marketing assets
 - Keep text short and clear for best results
 - Use common fonts (serif, sans-serif)
 - Emphasize text importance in the prompt when it's critical
 
 ## Aspect Ratios
 
-Supported: 1:1, 1:4, 1:8, 2:3, 3:2, 3:4, 4:1, 4:3, 4:5, 5:4, 8:1, 9:16, 16:9, 21:9
+This pipeline requests one of 16:9, 4:3, 3:4, 9:16 or 1:1. The Gemini API also accepts 1:4, 1:8, 2:3, 3:2, 4:1, 4:5, 5:4, 8:1 and 21:9, but the pipeline does not request them (API-only).
 
 ## Resolution
 
-Supports 512px, 1K, 2K, and 4K output resolutions. Use resolution hints in prompts (e.g., "suitable for 2K display") to guide quality.
+This pipeline requests 1K or 2K output. The API's 512px and 4K resolutions are API-only here. Use resolution hints in prompts (e.g., "suitable for 2K display") to guide quality.
 
 ## Quality Descriptors
 

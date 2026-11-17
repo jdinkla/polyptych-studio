@@ -91,6 +91,15 @@ slides:
 - 1-4 words each
 - Used for diagram annotation
 
+### Language of In-Image Text
+
+All text that appears in the image (headline, subheadline, body text, quote,
+callout, labels, numbers with units) uses the language of the Task 4
+allocation, which follows the source. The specification's descriptions may be
+in English, but never translate the quoted strings, and never describe a label
+in another language than the one it must render in (write `labeled "Ost 54 %"`,
+not "labeled East").
+
 ---
 
 ## Layout Pattern Specifications

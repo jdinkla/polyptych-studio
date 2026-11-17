@@ -39,7 +39,7 @@ Critique steps are always **thinking** and refine steps are always **fast** — 
 
 | Task | Tier | Purpose |
 |------|------|---------|
-| enrichment | fast | Prompt enrichment — simple context rewrite used during prompt construction. |
+| enrichment | fast | Unused: configured in `model_config.yaml`, but no pipeline step currently requests it. |
 
 ## Overrides
 

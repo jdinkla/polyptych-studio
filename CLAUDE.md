@@ -18,7 +18,7 @@ src/
   common/                    # Shared utilities (usage logging)
   polyptych/                 # Pipelines (slide tasks 1-7, infographic i0-i2)
 prompts/
-  tasks/                     # Task prompt templates (task-01..task-07, task-i0..task-i2, task-critique)
+  tasks/                     # Task prompt templates (task-01..task-07, task-i0..task-i2)
   style-transfer/            # Example visual style presets (anime, editorial, infographic, noir, period-art)
   providers/                 # Provider-specific best practices (gemini, openai, xai)
 model_config.yaml            # Per-task LLM model tier configuration
@@ -75,7 +75,8 @@ image-generation flag set:
 
 - `--image-preset NAME` — apply a named bundle from `image-presets.yaml`
   (provider/size/aspect-ratio/quality). Available: `gem`, `gem-2k`,
-  `gem-lite`, `openai-low`, `openai-medium`, `openai-high`, `xai`
+  `gem-lite`, `openai-low`, `openai-medium`, `openai-high`, `xai`, plus the
+  `flare-*` / `sunburst-*` presets (see "GPT Image 2.5 presets" below)
 - `--pipeline-preset NAME` — apply a named bundle from
   `pipeline-presets.yaml[<pipeline>]` (concurrency + pipeline-specific flags).
   Examples: `slide/fast`, `infographic/critique`

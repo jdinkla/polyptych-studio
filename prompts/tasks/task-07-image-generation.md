@@ -148,6 +148,15 @@ For maintaining visual coherence:
 
 Keep pattern names such as "split vertical layout" or "split horizontal" out of the COMPOSITION section: image generators read them as a request for a multi-panel image. Describe the actual camera framing instead (e.g., "subject weighted to left side of frame, leaving right third for text").
 
+### Language of In-Image Text
+
+All text that appears in the image (headline, subheadline, body text, quote,
+callout, labels, numbers with units) uses the language of the Task 6 slide
+content, which follows the source. The prompt's instructions may be in English,
+but never translate the quoted strings, and never describe a label in another
+language than the one it must render in (write `labeled "Ost 54 %"`, not
+"labeled East").
+
 ---
 
 ## Text Rendering Strategy
