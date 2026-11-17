@@ -76,7 +76,7 @@ slides:
 
 ### Quote Rules
 - Maximum 25 words
-- Include quotation marks in spec
+- Write the quote text without wrapping quotation marks; the pipeline adds them. Quotation marks inside the text (dialogue within a longer passage) stay
 - Attribution optional
 
 ### Callout Rules

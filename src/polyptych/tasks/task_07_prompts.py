@@ -1,5 +1,9 @@
 """Task 7: Image Prompt Generation."""
 
+from pathlib import Path
+
+import yaml
+
 from ..client import TextClient
 from ..models import (
     CharacterSheet,
@@ -9,6 +13,7 @@ from ..models import (
     SlideImagePrompt,
     SlideSpec,
     Task1Output,
+    Task2Output,
     Task5Output,
     Task6Output,
     Task7Draft,
@@ -64,6 +69,28 @@ def resolve_callout_treatment(task5_output: Task5Output | None) -> str:
     return DEFAULT_CALLOUT_TREATMENT
 
 
+_QUOTE_MARKS = '"\u201c\u201d'
+
+
+def strip_wrapping_quotes(text: str) -> str:
+    """Remove one pair of quotation marks that wraps the whole text.
+
+    ``build_text_elements`` puts its own quotation marks around every string,
+    so a quote that task6 already wrapped would come out as ``""text""``.
+    Text with quotation marks inside it (dialogue within a longer passage) is
+    left alone: there the marks belong to the wording.
+    """
+    stripped = text.strip()
+    if (
+        len(stripped) >= 2
+        and stripped[0] in _QUOTE_MARKS
+        and stripped[-1] in _QUOTE_MARKS
+        and not any(mark in stripped[1:-1] for mark in _QUOTE_MARKS)
+    ):
+        return stripped[1:-1].strip()
+    return text
+
+
 def build_text_elements(
     slide: SlideSpec,
     callout_treatment: str | None = None,
@@ -104,7 +131,8 @@ def build_text_elements(
 
     # Add quote if present
     if slide.content.quote:
-        elements.append(f'QUOTE: "{slide.content.quote}" - italic serif, emphasized')
+        quote = strip_wrapping_quotes(slide.content.quote)
+        elements.append(f'QUOTE: "{quote}" - italic serif, emphasized')
 
     # Add callout if present — baked into the image with the design system's
     # distinct callout treatment (previously omitted entirely).
@@ -250,6 +278,55 @@ def apply_character_canon(
             frames.get(slide_prompt.slide_number),
             canon,
         )
+
+
+def finalize_local_draft(
+    output_dir: str | Path,
+    provider: str | None = None,
+    visuals_only: bool = False,
+) -> Task7Output:
+    """Finalize a locally authored task7 draft in ``output_dir``.
+
+    Local (skill) runs write ``task7-prompts.yaml`` the way the task template
+    asks: sections and generation notes only. This applies the same
+    post-processing as ``run_task_07`` (text elements, ``full_prompt``
+    assembly, negatives, character identity locks) and rewrites the file as a
+    ``Task7Output``. Safe to run again on an already finalized file.
+    """
+    out = Path(output_dir)
+
+    def load(name: str) -> dict:
+        return yaml.safe_load((out / name).read_text())
+
+    raw = load("task7-prompts.yaml")
+    recorded_provider = raw.pop("prompt_provider", None)
+    draft = Task7Draft.model_validate(raw)
+    task5_output = Task5Output.model_validate(load("task5-design.yaml"))
+    task6_output = Task6Output.model_validate(load("task6-slides.yaml"))
+    slides = {slide.number: slide for slide in task6_output.slides}
+    treatment = resolve_callout_treatment(task5_output)
+
+    result = Task7Output(
+        slide_prompts=[
+            SlideImagePrompt(
+                slide_number=item.slide_number,
+                image_prompt=finalize_draft(
+                    item.image_prompt,
+                    slides.get(item.slide_number),
+                    visuals_only,
+                    treatment,
+                ),
+            )
+            for item in draft.slide_prompts
+        ],
+        prompt_provider=provider or recorded_provider,
+    )
+    if (out / "task2-analysis.yaml").exists():
+        task2_output = Task2Output.model_validate(load("task2-analysis.yaml"))
+        apply_character_canon(result, task6_output, task2_output.character_canon)
+
+    (out / "task7-prompts.yaml").write_text(dump_yaml(result))
+    return result
 
 
 def run_task_07(

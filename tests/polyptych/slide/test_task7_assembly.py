@@ -16,6 +16,7 @@ from polyptych.models import (
     ImagePromptSections,
     SlideImagePromptDraft,
     Task7Draft,
+    Task7Output,
 )
 from polyptych.pipeline import SlidePipeline, TASK_OUTPUT_FILES
 from polyptych.tasks.task_07_prompts import (
@@ -23,8 +24,11 @@ from polyptych.tasks.task_07_prompts import (
     assemble_full_prompt,
     build_text_elements,
     finalize_draft,
+    finalize_local_draft,
     resolve_callout_treatment,
+    strip_wrapping_quotes,
 )
+from polyptych.text_utils import dump_yaml
 
 from ..mock_client import MockTextClient
 from .factories import (
@@ -208,3 +212,71 @@ class TestRunTask7WithDrafts:
         )
         # Validates against the persisted schema (full_prompt present).
         assert result.slide_prompts[0].image_prompt.full_prompt
+
+
+class TestQuoteMarks:
+    def _quote_line(self, quote: str) -> str:
+        task6 = make_task6_output(slide_count=1)
+        task6.slides[0].content.quote = quote
+        lines = build_text_elements(task6.slides[0]).splitlines()
+        return next(line for line in lines if line.startswith("QUOTE:"))
+
+    def test_wrapped_quote_is_not_doubled(self) -> None:
+        assert self._quote_line('"The name dropped like a dead moth."') == (
+            'QUOTE: "The name dropped like a dead moth." - italic serif, emphasized'
+        )
+
+    def test_curly_wrapping_marks_are_stripped(self) -> None:
+        assert self._quote_line("“Vampires.”").startswith(
+            'QUOTE: "Vampires." - '
+        )
+
+    def test_unwrapped_quote_is_unchanged(self) -> None:
+        assert self._quote_line("Vampires.").startswith('QUOTE: "Vampires." - ')
+
+    def test_inner_dialogue_marks_are_kept(self) -> None:
+        text = '"Van Helsing?" The name hung in the air.'
+        assert strip_wrapping_quotes(text) == text
+        both_ends = '"Vampires," she said, "all of them."'
+        assert strip_wrapping_quotes(both_ends) == both_ends
+
+
+class TestFinalizeLocalDraft:
+    def _write_inputs(self, out) -> None:
+        task6 = make_task6_output(slide_count=2)
+        task6.slides[0].content.quote = '"Wrapped quote"'
+        (out / "task5-design.yaml").write_text(dump_yaml(make_task5_output()))
+        (out / "task6-slides.yaml").write_text(dump_yaml(task6))
+        draft = Task7Draft(
+            slide_prompts=[
+                SlideImagePromptDraft(slide_number=n, image_prompt=_draft())
+                for n in (1, 2)
+            ]
+        )
+        data = draft.model_dump()
+        data["prompt_provider"] = "gemini"
+        (out / "task7-prompts.yaml").write_text(yaml.safe_dump(data))
+
+    def test_draft_becomes_valid_task7_output(self, tmp_path) -> None:
+        self._write_inputs(tmp_path)
+
+        result = finalize_local_draft(tmp_path)
+
+        saved = Task7Output.model_validate(
+            yaml.safe_load((tmp_path / "task7-prompts.yaml").read_text())
+        )
+        assert saved.prompt_provider == "gemini"
+        first = saved.slide_prompts[0].image_prompt
+        assert first.full_prompt.startswith("GOAL: Set the scene")
+        assert 'QUOTE: "Wrapped quote" - ' in first.full_prompt
+        assert first.sections.text_elements
+        assert len(result.slide_prompts) == 2
+
+    def test_provider_argument_wins_and_rerun_is_stable(self, tmp_path) -> None:
+        self._write_inputs(tmp_path)
+
+        first = finalize_local_draft(tmp_path, provider="openai")
+        second = finalize_local_draft(tmp_path)
+
+        assert second.prompt_provider == "openai"
+        assert second.model_dump() == first.model_dump()
