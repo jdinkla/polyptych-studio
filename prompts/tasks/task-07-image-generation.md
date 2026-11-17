@@ -9,13 +9,13 @@ Provider-specific tuning (text rendering style, prompt section ordering, spatial
 ## Input Format
 
 ```yaml
-slide_spec: [Single slide from Task 6 output]
+slide_specs: [All slides from Task 6 — or a single slide in per-slide mode]
 design_system: [From Task 5 - for visual consistency]
 presentation_context:
   genre: "personal_essay" | "analytical_critique" | "policy_argument" | "fiction" | "strategic_diagnostic" | "conceptual_essay"
   title: string
-  slide_number: int
   total_slides: int
+  slide_number: int  # per-slide mode only
 ```
 
 ## Output Format
@@ -29,7 +29,7 @@ image_prompt:
     spatial_relationships: string | null  # Explicit relational layout: "X behind Y, Z on the table to the left of W"
     setting: string                       # Location, era, mood
     lighting: string                      # Soft/hard, warm/cold
-    text_elements: null                   # ALWAYS null — the pipeline injects the pre-computed text elements
+    text_elements: null                   # Leave null — the pipeline injects the pre-computed text elements
     style: string                         # Photorealistic, editorial, etc.
     fidelity: string                      # Texture detail, resolution
     consistency: string                   # Identity locking for series
@@ -40,7 +40,7 @@ image_prompt:
     key_requirements: [string]
 ```
 
-**Write each prompt ONCE, as sections.** You do not write a `full_prompt` — the pipeline assembles it deterministically from your sections (in the order: GOAL, SUBJECT, COMPOSITION, SPATIAL RELATIONSHIPS, SETTING, LIGHTING, TEXT ELEMENTS, STYLE, FIDELITY, CONSISTENCY) and injects the pre-computed text elements (headline, body, quote, callout, labels) per slide. The `full_prompt` examples later in this document show what the *assembled* result looks like — use them to judge section quality, not as something to reproduce.
+**Write each prompt once, as sections.** You do not write a `full_prompt` — the pipeline assembles it deterministically from your sections (in the order: GOAL, SUBJECT, COMPOSITION, SPATIAL RELATIONSHIPS, SETTING, LIGHTING, TEXT ELEMENTS, STYLE, FIDELITY, CONSISTENCY) and injects the pre-computed text elements (headline, body, quote, callout, labels) per slide. The `full_prompt` examples later in this document show what the *assembled* result looks like — use them to judge section quality, not as something to reproduce.
 
 ---
 
@@ -91,11 +91,8 @@ How the scene is lit:
 - Color temperature (warm, cool, neutral)
 - Atmospheric effects (haze, glow, shadows)
 
-### 6. Text Elements (if any)
-Only if text must appear in the image:
-- Exact text in quotes
-- Font style description
-- Placement and size
+### 6. Text Elements (pipeline-injected)
+Not written by you — leave `text_elements` null. The pipeline inserts the slide's exact text in quotes, with font style, placement, and size (format under Text Rendering Strategy below). Your part is to leave room for it in COMPOSITION and SETTING.
 
 ### 7. Style
 The visual treatment:
@@ -132,28 +129,24 @@ For maintaining visual coherence:
 | `image_spec.characters_in_frame` | Subject + Consistency | List characters and lock their appearances (fiction only) |
 | `image_spec.key_action` | Subject | What the characters are doing (fiction only) |
 | `image_spec.style_notes` | Style + Fidelity | Expand into technical specifications |
-| `layout.pattern` | Composition + Text Elements | Determine framing and text placement - BUT never write "split vertical" etc. in composition (see mapping table below) |
-| `content.headline` | Text elements | Bake headline into image with layout-specific placement |
-| `content.body_text` | Text elements | Bake body text into image with layout-specific placement |
-| `content.quote` | Text elements | Bake quote into image if present |
-| `content.callout` | Text elements | Bake callout into image with design system's callout treatment (distinct visual style from quote) |
-| `content.labels` | Text elements | Bake labels into image at appropriate positions |
+| `layout.pattern` | Composition + Text Elements | Determine framing and where to leave room for text; describe the framing itself, not the pattern name (see mapping table below) |
+| `content.headline`, `body_text`, `quote`, `callout`, `labels` | Text elements (pipeline-injected) | Baked into the image by the pipeline; you only reserve the layout's text zone |
 | `arc_position.intensity` | Composition + Lighting | Higher intensity = more dramatic angles/contrast |
 
 ### Layout Pattern to Composition Mapping
 
-**CRITICAL: Layout patterns describe TEXT PLACEMENT, not image structure. The image is ALWAYS a single unified scene - NEVER create panels, splits, or collages (except for `comparison` layout which is a deliberate diptych).**
+**Layout patterns describe text placement, not image structure.** The image is a single unified scene, without panels, splits, or collages. The exceptions are `comparison` (a deliberate diptych) and `three_column_comparison` (a triptych).
 
 | Layout Pattern | Image Composition | Text Zone |
 |----------------|-------------------|-----------|
-| `split_horizontal` | Single scene, subject centered or weighted to top 60% | Text baked into bottom 40% |
+| `split_horizontal` | Single scene, subject centered or weighted to top 65% | Text baked into bottom 35% |
 | `split_vertical` | Single scene, subject weighted to LEFT or RIGHT 55% of frame | Text column on opposite side |
 | `comparison` | Deliberate diptych with two distinct halves | Text headers in each half |
 | `full_bleed` | Single scene filling entire frame, dynamic composition | Text overlay in lower third |
 | `infographic` | Single diagram/illustration, subject in 65% of frame | Text column on side |
 | `typography_focused` | Minimal or abstract background | Text IS the visual |
 
-**DO NOT** include phrases like "split vertical layout" or "split horizontal" in the COMPOSITION section of the image prompt. These terms confuse image generators into creating multi-panel images. Instead, describe the actual camera framing (e.g., "subject weighted to left side of frame, leaving right third for text").
+Keep pattern names such as "split vertical layout" or "split horizontal" out of the COMPOSITION section: image generators read them as a request for a multi-panel image. Describe the actual camera framing instead (e.g., "subject weighted to left side of frame, leaving right third for text").
 
 ---
 
@@ -161,7 +154,7 @@ For maintaining visual coherence:
 
 > **Reference only — the pipeline authors this.** `text_elements` is injected by code (`build_text_elements`) per slide; you set it to null. This section documents the injected format so your COMPOSITION/SETTING sections leave room for it.
 
-**ALL layouts use BAKED IN text** - text is rendered directly in the generated image using Nano-Banana Pro's text rendering capabilities.
+**All layouts use baked-in text** - text is rendered directly in the generated image using Nano-Banana Pro's text rendering capabilities.
 
 ### Text Elements Format (Nano-Banana Pro style)
 
@@ -316,8 +309,8 @@ identity_lock:
 **Visual Approach:**
 - Cinematic, scene-driven (not metaphor-driven)
 - Character consistency across slides
-- Style derived from `--style` transfer file (noir, horror, romance, etc.)
-- Uses `scene_beat_id` from Task 2, NOT `key_metaphor`
+- Style comes from the style transfer preset when one is supplied (noir, horror, romance, etc.)
+- Uses `scene_beat_id` from Task 2, not `key_metaphor`
 
 **Prompt Emphasis:**
 - Characters and their actions (who is doing what)
@@ -328,7 +321,7 @@ identity_lock:
 **Key Difference from Essays:**
 - Fiction uses `scene_visualized` instead of `metaphor_visualized`
 - Fiction uses `characters_in_frame` list
-- Fiction prompts describe WHAT HAPPENS, not abstract concepts
+- Fiction prompts describe what happens, not abstract concepts
 
 **Example Style Phrases:**
 - "cinematic photography with dramatic lighting"
@@ -337,12 +330,9 @@ identity_lock:
 - "thriller suspense, tense framing"
 
 **Using Style Transfers:**
-For fiction, apply a style transfer to set the visual tone:
-- `--style prompts/style-transfer/algorithmic-noir-v2.md` for noir detective
-- `--style prompts/style-transfer/gothic-horror.md` for horror (create as needed)
-- `--style prompts/style-transfer/romantic-drama.md` for romance (create as needed)
+For fiction, the visual tone usually comes from a style transfer preset supplied with the run (for example a noir preset for a detective story). When one is supplied, it appears in your context.
 
-The style transfer overrides LIGHTING, STYLE, and COLOR sections.
+The style transfer overrides the LIGHTING and STYLE sections and the palette. Write its content into your sections in concrete words: the image model receives only your prompt, never the preset, so a phrase like "per the style transfer" tells it nothing.
 Fiction's Task 7 prompt focuses on SUBJECT, COMPOSITION, and CHARACTER CONSISTENCY.
 
 **Consistency Notes:**
@@ -352,7 +342,7 @@ identity_lock:
   elements:
     - "[character name]: [description copied VERBATIM from the Character Canon block in this context]"
   recurrence: "every slide featuring that character"
-  note: "Visual style comes from --style transfer, not hardcoded here"
+  note: "Visual style comes from the style preset when one is supplied, not from this lock"
 ```
 
 When a **Character Canon** block is present in this context (fiction sources), copy each in-frame character's canonical description verbatim into the CONSISTENCY section — never paraphrase or invent appearances. The pipeline additionally enforces these locks in post-processing, but prompts read better when the descriptions sit in CONSISTENCY rather than being appended.
@@ -365,7 +355,7 @@ When a **Character Canon** block is present in this context (fiction sources), c
 
 ### Pre-Generation Checklist
 
-1. **Check primary style:** Most slides MUST use the primary style (80%+)
+1. **Check primary style:** Most slides use the primary style (80%+)
 2. **Check secondary allowance:** Only slides at act boundaries may use secondary style
 3. **Reject forbidden styles:** Never generate prompts that would produce forbidden styles
 
@@ -388,9 +378,9 @@ Do NOT use: 3D abstract renders, vector illustrations, technical diagrams.
 
 | Slide Position | Allowed Style |
 |----------------|---------------|
-| Slide 1 (Title) | Primary OR Secondary |
-| Slides 2-12 (Body) | Primary ONLY |
-| Slide 13+ (Resolution) | Primary OR Secondary |
+| Title slide | Primary or secondary |
+| Body slides | Primary only |
+| Resolution slides (final act) | Primary or secondary |
 
 ### Style Consistency Validation
 
@@ -401,41 +391,41 @@ Before outputting prompts for the full presentation:
 
 ---
 
-## Style Transfer Enforcement (MANDATORY)
+## Style Transfer Enforcement
 
-**When a style transfer prompt is provided, it MUST be applied consistently to EVERY slide, not just early ones.**
+**When a style transfer prompt is provided, apply it to every slide, not just the early ones.**
 
-Style drift is a common failure mode where early slides follow the style transfer but later slides gradually lose it. This is NOT acceptable.
+Style drift is the common failure here: early slides follow the style transfer and later slides gradually lose it, so the deck ends in a different look than it started. Each slide's image is generated separately, so a style element missing from one slide's sections is missing from that image.
 
 ### Extraction Rules
 
-When you receive a style transfer, extract these elements ONCE and apply to ALL slides:
+When you receive a style transfer, extract these elements once and apply them to all slides:
 
 1. **Color Mode**: If style says "black and white", "monochrome", "no color", etc.
-   - Add to EVERY slide's STYLE section: "Black and white" or "Monochrome"
-   - Add to EVERY slide's negative_prompts: `["color", "colored", "vibrant colors", "saturated"]`
+   - Add to every slide's STYLE section: "Black and white" or "Monochrome"
+   - Add to every slide's negative_prompts: `["color", "colored", "vibrant colors", "saturated"]`
 
 2. **Texture/Fidelity**: If style specifies "film grain", "vintage", "silver nitrate", etc.
-   - Add to EVERY slide's FIDELITY section, not just early slides
+   - Add to every slide's FIDELITY section, not just early slides
    - Never replace with "cinematic" or "sharp" for later slides
 
-3. **Forbidden Elements**: If style says "NO [X]", "NEVER [Y]", "Do NOT use [Z]"
-   - Add ALL forbidden elements to EVERY slide's negative_prompts
+3. **Forbidden Elements**: If style says "NO [X]", "NEVER [Y]", "Do NOT use [Z]", or lists items under "Avoid"
+   - Add all forbidden elements to every slide's negative_prompts
 
 4. **Era/Period**: If style specifies "1920s", "silent film", "period", etc.
-   - Add to EVERY slide's STYLE section
-   - Add "modern" to negative_prompts for EVERY slide
+   - Add to every slide's STYLE section
+   - Add "modern" to negative_prompts for every slide
 
-### Mandatory Style Checklist (Apply to EVERY Slide)
+### Per-Slide Style Checklist
 
-Before finalizing EACH slide's prompt, verify:
+Before finalizing each slide's prompt, verify:
 
 ```
 □ STYLE section includes the core style name (e.g., "German Expressionist")
 □ STYLE section includes color mode if specified (e.g., "black and white")
 □ STYLE section includes era if specified (e.g., "1920s silent film")
 □ FIDELITY section includes texture requirements (e.g., "film grain", "silver nitrate")
-□ negative_prompts includes ALL forbidden elements from style transfer
+□ negative_prompts includes all forbidden elements from style transfer
 □ LIGHTING does not introduce colors forbidden by style (no "warm amber" if B&W)
 ```
 
@@ -456,22 +446,21 @@ Before finalizing EACH slide's prompt, verify:
 - Era: "1920s", "silent film"
 - Forbidden: "color", "modern", "bright", "saturated"
 
-**Apply to EVERY slide:**
+**Apply to every slide:**
 ```yaml
 # Slide 2 (early) - CORRECT
 STYLE: German Expressionist portraiture. Stark black and white. Silent film aesthetic.
 FIDELITY: Vintage film grain. Silver nitrate texture.
 negative_prompts: [color, modern, bright, saturated, contemporary]
 
-# Slide 15 (late) - MUST BE SAME STYLE, not drifted
+# Slide 15 (late) - same style elements as slide 2
 STYLE: German Expressionist epic. Stark black and white. 1920s silent film aesthetic.
 FIDELITY: Vintage film grain. Silver nitrate texture.
 negative_prompts: [color, modern, bright, saturated, contemporary]
 ```
 
-**WRONG - Style drift on slide 15:**
+**Drifted (what to avoid) - slide 15:**
 ```yaml
-# DO NOT DO THIS
 STYLE: German Expressionist epic. Heroic poses.  # Missing "black and white"!
 LIGHTING: Cold blue backlight, warm amber key light  # Introduces COLOR!
 FIDELITY: Cinematic. Sharp.  # Lost the grain!
@@ -482,10 +471,9 @@ negative_prompts: [smiling, flat lighting]  # Missing "color"!
 
 ## Comparison Layout Image Generation
 
-For comparison layouts, generate a **diptych image** with clear visual separation:
+For comparison layouts, describe a **diptych image** with clear visual separation. Spread the content below across your sections (the two halves in SUBJECT, the division in COMPOSITION, the shared treatment in CONSISTENCY):
 
-```yaml
-full_prompt: |
+```
   A side-by-side diptych image with clear vertical separation:
 
   LEFT HALF: [left_column.image_subject]
@@ -518,10 +506,9 @@ full_prompt: |
 
 ## Three-Column Comparison Image Generation
 
-For `three_column_comparison` layouts, generate a **triptych image** with three visually distinct panels:
+For `three_column_comparison` layouts, describe a **triptych image** with three visually distinct panels, spread across your sections the same way:
 
-```yaml
-full_prompt: |
+```
   A side-by-side triptych image with three equal panels and clear vertical separation:
 
   LEFT PANEL: [column_a.image_subject]
@@ -588,10 +575,10 @@ arc_position:
   intensity: 4
 ```
 
-**Task 7 Output:**
+**Task 7 Output** (you write `sections` and `generation_notes`; `full_prompt` is what the pipeline then assembles, shown for reference):
 ```yaml
 image_prompt:
-  full_prompt: |
+  full_prompt: |  # assembled by the pipeline, not written by you
     GOAL: Technical diagram for a policy presentation slide explaining economic capacity using water infrastructure metaphor. The image must clearly communicate that subsidies (cash) miss the actual capacity (the tank).
 
     SUBJECT: Industrial water cistern cutaway diagram showing three key elements:
@@ -623,10 +610,7 @@ image_prompt:
     composition: "Technical diagram view, straight-on. Tank centered, clean sight lines. Left 65% of 16:9 frame, leaving space for text overlay on right."
     setting: "Abstract industrial/conceptual space with technical grid background. No specific location - engineering blueprint aesthetic."
     lighting: "Flat, even technical illustration lighting. No dramatic shadows. Subtle glow from orange warning indicators."
-    text_elements: |
-      LABELS: "INFLOWS (Construction)" - small bold sans-serif, near left pipe
-      LABELS: "SUBSIDIES (Cash)" - small bold sans-serif, near top bucket
-      LABELS: "STOCK (Housing/Power/Capacity)" - small bold sans-serif, on tank
+    text_elements: null  # injected by the pipeline
     style: "Technical illustration with industrial realism. Clean lines, subtle metal textures. Engineering textbook / policy infographic aesthetic."
     fidelity: "High detail on mechanical components (rivets, gauges, fittings). Matte metal with wear. Transparent water with motion. Presentation-quality resolution."
     consistency: "Extended water infrastructure metaphor. Recurring elements: cistern, pipes, water. Colors: grey #6B7280 (metal), blue #0077B6 (water/positive), orange #E85D04 (warning/problem)."
@@ -682,10 +666,10 @@ arc_position:
   intensity: 4
 ```
 
-**Task 7 Output:**
+**Task 7 Output** (you write `sections` and `generation_notes`; `full_prompt` is what the pipeline then assembles, shown for reference):
 ```yaml
 image_prompt:
-  full_prompt: |
+  full_prompt: |  # assembled by the pipeline, not written by you
     GOAL: Comparative illustration for a personal essay slide distinguishing between mechanical labor (to be shed) and constitutive friction (to be kept). The two halves must feel related yet clearly different in spirit.
 
     SUBJECT: A diptych image with clear visual separation:
@@ -710,10 +694,7 @@ image_prompt:
     composition: "Side-by-side, vertical division at center. Left = rigid/geometric, Right = flowing/organic. Similar scale, 16:9 aspect ratio."
     setting: "Abstract/timeless. Objects as symbols in conceptual space. Unified by aged paper texture."
     lighting: "Warm golden light, soft shadows. Sepia-toned. Fountain pen side slightly warmer/more inviting."
-    text_elements: |
-      HEADLINE: "Two Types of Friction" - large cream serif bold, drop shadow, top center spanning both halves
-      LEFT_LABEL: "Mechanical Labor" - medium serif, bottom of left half
-      RIGHT_LABEL: "Constitutive Friction" - medium serif, bottom of right half
+    text_elements: null  # injected by the pipeline
     style: "Nostalgic illustration, vintage photograph qualities. Sepia/golden brown palette. Slight film grain. Antique technical drawing meets journal illustration. Painterly, not photorealistic."
     fidelity: "Visible paper texture, metal patina, glossy ink. Medium detail, evocative. Soft edges."
     consistency: "Personal essay with distributed metaphors. Maintain warm sepia palette. Fountain pen may recur but not required."
@@ -772,10 +753,10 @@ arc_position:
   intensity: 4
 ```
 
-**Task 7 Output:**
+**Task 7 Output** (you write `sections` and `generation_notes`; `full_prompt` is what the pipeline then assembles, shown for reference):
 ```yaml
 image_prompt:
-  full_prompt: |
+  full_prompt: |  # assembled by the pipeline, not written by you
     GOAL: Conceptual illustration for an analytical critique slide exposing a logical paradox. The image must visualize the tension between two contradictory requirements: staying the same (robustness) and changing (adaptability).
 
     SUBJECT: A nautilus shell rendered in deep navy blue, its perfect mathematical spiral representing systematic, ordered growth. The shell is cracking apart - sharp fracture lines in dark red radiate from the center where the spiral tightens, as if the shell cannot contain its own contradictions. The cracks should feel structural, like stress fractures in a load-bearing element, not surface scratches.
@@ -798,10 +779,7 @@ image_prompt:
     composition: "Shell centered, straight-on. Slight rotation for diagonal tension. Cracks draw eye to center, spiral pulls outward. Space on thirds for text. 16:9."
     setting: "Abstract conceptual space. Cream background with faint red grid lines suggesting academic analysis."
     lighting: "Soft even illumination, subtle upper-left directional light. Red cracks glow slightly as if under stress. Cool overall, warm red accents."
-    text_elements: |
-      HEADLINE: "THE PARADOX OF LEARNING" - large navy serif bold, top center
-      LEFT_LABEL: "ROBUSTNESS (Stay the Same)" - medium sans-serif, left side
-      RIGHT_LABEL: "ADAPTABILITY (Change/Learn)" - medium sans-serif, right side
+    text_elements: null  # injected by the pipeline
     style: "Conceptual illustration with technical precision. Scientific illustration meets conceptual art. Not photorealistic, not cartoonish."
     fidelity: "High geometric precision on spiral. Sharp crack edges. Subtle pearlescent shell texture. Mathematical perfection vs. violent cracks."
     consistency: "Analytical critique with unified metaphor. Cracking nautilus = standard's contradictions. Colors: navy #1E3A5F (ordered/stable), red #8B1E1E (contradiction/failure). Strict symbolism throughout."
@@ -859,57 +837,55 @@ arc_position:
   intensity: 3
 ```
 
-**Task 7 Output:**
+**Task 7 Output** (you write `sections` and `generation_notes`; `full_prompt` is what the pipeline then assembles, shown for reference):
 ```yaml
 image_prompt:
-  full_prompt: |
+  full_prompt: |  # assembled by the pipeline, not written by you
     GOAL: Opening scene establishing the inciting incident for a fiction slide presentation. A visitor arrives at a detective's office with questions. This is a hook slide - must capture audience attention and establish character dynamics.
 
     SUBJECT: A young woman (Mina Harker) standing nervously in a doorway. She wears period-appropriate clothing, her posture showing hesitation - one hand on the door frame, weight shifted back as if ready to flee. Her mouth is slightly open as if speaking. Across the room, a detective (Mallory) sits behind a cluttered desk, looking up from papers with guarded interest. The power dynamic is clear: she is the supplicant, he the gatekeeper.
 
     COMPOSITION: Medium shot. Mina positioned in the right third of frame, framed by the doorway which creates a natural vignette. Mallory in the left third behind his desk, creating depth and narrative tension between them. The empty center draws the eye between the two figures. Diagonal sight line from Mallory to Mina creates dynamic tension.
 
-    SETTING: A shabby detective's office. Period and specific details per --style transfer guidelines. If no style transfer: 1940s noir aesthetic - venetian blinds casting striped shadows, cluttered desk with whiskey bottle and overflowing ashtray, filing cabinets, frosted glass door with reversed lettering.
+    SETTING: A shabby detective's office, 1940s noir - venetian blinds casting striped shadows, cluttered desk with whiskey bottle and overflowing ashtray, filing cabinets, frosted glass door with reversed lettering.
 
-    LIGHTING: Per --style transfer guidelines. If no style transfer: classic noir lighting - hard key light from window creating dramatic shadows, Mina partially backlit by hallway light creating rim lighting on her silhouette, Mallory's face half in shadow.
+    LIGHTING: Classic noir lighting - hard key light from window creating dramatic shadows, Mina partially backlit by hallway light creating rim lighting on her silhouette, Mallory's face half in shadow.
 
     TEXT ELEMENTS:
     - Headline: "A Visitor with Questions" in large serif bold with drop shadow, lower third, left-aligned
     - Footer: "example.com" in small muted text, bottom-right corner
 
-    STYLE: Per --style transfer guidelines. If no style transfer provided: cinematic photography with dramatic noir lighting, high contrast, desaturated with selective warm tones.
+    STYLE: Cinematic photography with dramatic noir lighting, high contrast, desaturated with selective warm tones.
 
     FIDELITY: Cinematic quality. Sharp focus on faces, slight depth of field blur on background elements. Film grain appropriate to style. Fabric textures visible on clothing.
 
     CONSISTENCY: Character appearances must match across all slides featuring them.
     - Mina Harker: [canonical description copied verbatim from the Character Canon block]
     - Mallory: [canonical description copied verbatim from the Character Canon block]
-    These descriptions lock character identity across all slides. Visual style comes from --style transfer.
+    These descriptions lock character identity across all slides.
 
   sections:
     goal: "Opening scene establishing inciting incident. Visitor arrives with questions. Hook slide to capture attention and establish character dynamics."
     subject: "Young woman (Mina) in doorway, nervous posture, mouth open as if speaking. Detective (Mallory) behind cluttered desk, looking up with guarded interest. Clear power dynamic."
     composition: "Medium shot. Mina right third, framed by doorway. Mallory left third behind desk. Empty center creates tension. Diagonal sight line between figures."
-    setting: "Shabby detective's office. Period/details per --style transfer. Fallback: 1940s noir - venetian blinds, cluttered desk, filing cabinets, frosted glass door."
-    lighting: "Per --style transfer. Fallback: noir lighting - hard key from window, Mina backlit from hallway, Mallory half in shadow."
-    text_elements: |
-      HEADLINE: "A Visitor with Questions" - large serif bold, drop shadow, lower third, left-aligned
-    style: "Per --style transfer. Fallback: cinematic noir photography, high contrast, desaturated with selective warm tones."
+    setting: "Shabby detective's office, 1940s noir - venetian blinds, cluttered desk, filing cabinets, frosted glass door."
+    lighting: "Noir lighting - hard key from window, Mina backlit from hallway, Mallory half in shadow."
+    text_elements: null  # injected by the pipeline
+    style: "Cinematic noir photography, high contrast, desaturated with selective warm tones."
     fidelity: "Cinematic quality. Sharp focus on faces, depth of field on background. Appropriate film grain. Visible fabric textures."
-    consistency: "Character identity lock: Mina Harker [verbatim from Character Canon], Mallory [verbatim from Character Canon]. Appearances must match across all slides. Visual style from --style transfer."
+    consistency: "Character identity lock: Mina Harker [verbatim from Character Canon], Mallory [verbatim from Character Canon]. Appearances must match across all slides."
 
   generation_notes:
     aspect_ratio: "16:9"
     negative_prompts:
-      - "cartoon or anime style (unless specified by --style)"
-      - "modern contemporary setting (unless specified)"
+      - "cartoon or anime style"
+      - "modern contemporary setting"
       - "bright cheerful lighting"
       - "characters looking at camera"
     key_requirements:
       - "Character appearances must match their descriptions exactly"
       - "Power dynamic clear in composition (supplicant vs. gatekeeper)"
       - "Mina's nervousness visible in posture"
-      - "Style transfer overrides LIGHTING, STYLE, and COLOR if provided"
 ```
 
 **Key Decisions:**
@@ -925,45 +901,44 @@ image_prompt:
 
 Before submitting output, verify:
 
-- [ ] All 9 Nano-Banana Pro sections are addressed
+- [ ] Every section is filled in (`text_elements` stays null; `spatial_relationships` only for multi-object scenes)
 - [ ] Each section reads coherently on its own (the pipeline assembles `full_prompt` from them)
 - [ ] Task 6 visual spec is fully incorporated
 - [ ] Layout pattern informs composition appropriately
 - [ ] Intensity level reflected in lighting/composition choices
 - [ ] Genre-appropriate style and consistency notes
 - [ ] Color palette matches design system
-- [ ] Text elements handled appropriately (baked in vs. overlay noted)
 - [ ] Aspect ratio matches layout needs
-- [ ] Key metaphor clearly communicated
+- [ ] Key metaphor (essays) or scene (fiction) clearly communicated
 - [ ] Negative prompts prevent common failures
 - [ ] Key requirements prioritize what must not be wrong
 - [ ] No brand logos, trademarks, or stylized corporate wordmarks in prompts
 
 ### Text Rendering Validation
-- [ ] **For ALL layouts:** `text_elements` is left null — the pipeline injects the pre-computed text elements
-- [ ] **For ALL layouts:** composition leaves the placement zones the layout pattern reserves for text
+- [ ] **For all layouts:** `text_elements` is left null — the pipeline injects the pre-computed text elements
+- [ ] **For all layouts:** composition leaves the placement zones the layout pattern reserves for text
 - [ ] **For comparison:** diptych composition specified with equal visual weight and text headers
 
 ### Visual Style Validation
 - [ ] **Primary style declared** in STYLE section of prompt
 - [ ] **Forbidden styles listed** in "Do NOT use" directive
 - [ ] **≥80% of prompts** use primary style
-- [ ] **Secondary style** only at act boundaries (slides 1, 13+)
+- [ ] **Secondary style** only at act boundaries (title and resolution slides)
 
 ### Fiction-Specific Validation
-- [ ] **For fiction:** Uses `scene_visualized`, NOT `metaphor_visualized`
+- [ ] **For fiction:** Uses `scene_visualized`, not `metaphor_visualized`
 - [ ] **For fiction:** `characters_in_frame` list drives SUBJECT section
 - [ ] **For fiction:** Character descriptions included in CONSISTENCY section
-- [ ] **For fiction:** Style transfer deference noted ("Per --style transfer" with fallbacks)
-- [ ] **For fiction:** Prompts describe WHAT HAPPENS, not abstract concepts
+- [ ] **For fiction:** With a style preset, its lighting, style and palette are written into the sections in concrete words; without one, the genre defaults are (Example 4 shows the no-preset case)
+- [ ] **For fiction:** Prompts describe what happens, not abstract concepts
 
 ### Style Transfer Validation (when style transfer provided)
-- [ ] **EVERY slide** includes core style name in STYLE section
-- [ ] **EVERY slide** includes color mode (e.g., "black and white") if style requires it
-- [ ] **EVERY slide** includes texture/fidelity from style transfer (e.g., "film grain")
-- [ ] **EVERY slide** has negative_prompts including ALL forbidden elements from style
-- [ ] **NO slide** has LIGHTING that introduces colors forbidden by style
-- [ ] **Slide 15** has SAME style elements as Slide 2 (no drift)
+- [ ] **every slide** includes core style name in STYLE section
+- [ ] **every slide** includes color mode (e.g., "black and white") if style requires it
+- [ ] **every slide** includes texture/fidelity from style transfer (e.g., "film grain")
+- [ ] **every slide** has negative_prompts including all forbidden elements from style
+- [ ] **No slide** has LIGHTING that introduces colors forbidden by style
+- [ ] **Late slides** carry the same style elements as early ones (no drift)
 - [ ] **Hero/climax slides** maintain vintage/period texture, not replaced with "cinematic"
 
 ---
@@ -979,6 +954,6 @@ Before submitting output, verify:
 7. **Inconsistent colors:** Always reference the design system hex values
 8. **Wrong mood for intensity:** A peaceful image for intensity 5 breaks the arc
 9. **Quoting text in other sections:** When a section references on-image text, keep it in quotes (the injected text elements already follow Nano-Banana Pro quoting)
-10. **Layout terms in COMPOSITION:** NEVER write "split vertical layout" or "split horizontal" in the composition section - this causes image generators to create multi-panel collages. Describe framing instead: "subject weighted to left, leaving right third for text"
-11. **Style drift on later slides:** Slide 15 must have the SAME style elements as Slide 2. Don't let "cinematic" replace "vintage grain", don't let color creep into B&W, don't let "modern" replace "1920s". Apply style transfer consistently to EVERY slide.
-12. **Brand logos and trademarks:** When content references real companies (e.g. SpaceX, Google, Apple), use their name in plain text only. Never describe or request stylized logos, wordmarks, or brand symbols. Image models will render recognizable trademarked logos if a company name appears in the prompt. Always include "No brand logos, trademarks, or stylized corporate wordmarks" in the CONSTRAINTS or negative_prompts.
+10. **Layout terms in COMPOSITION:** Pattern names like "split vertical layout" or "split horizontal" in the composition section cause image generators to create multi-panel collages. Describe framing instead: "subject weighted to left, leaving right third for text"
+11. **Style drift on later slides:** Late slides must carry the same style elements as early ones. Don't let "cinematic" replace "vintage grain", don't let color creep into B&W, don't let "modern" replace "1920s". Apply style transfer consistently to every slide.
+12. **Brand logos and trademarks:** When content references real companies (e.g. SpaceX, Google, Apple), use their name in plain text only. Never describe or request stylized logos, wordmarks, or brand symbols. Image models will render recognizable trademarked logos if a company name appears in the prompt. Include "No brand logos, trademarks, or stylized corporate wordmarks" in negative_prompts.

@@ -75,9 +75,3 @@ STYLE: Editorial photography, professional and polished.
 
 FIDELITY: High quality, suitable for 2K display.
 ```
-
-## Notes
-
-- xAI's image generation capabilities may differ from OpenAI's
-- Test prompts and adjust based on actual results
-- Monitor xAI documentation for Grok-specific guidance as it evolves

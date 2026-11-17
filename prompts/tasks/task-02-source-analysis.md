@@ -12,7 +12,7 @@ source_essay: |
 genre: "personal_essay" | "analytical_critique" | "policy_argument" | "fiction" | "strategic_diagnostic" | "conceptual_essay"
 ```
 
-**Paragraph numbering:** Each paragraph in the source essay is prefixed with a `[N]` ID (e.g., `[1]`, `[2]`, ...). Use these IDs directly when referencing paragraph numbers in your output. Do NOT count paragraphs yourself — always use the `[N]` IDs provided in the text.
+**Paragraph numbering:** Each paragraph in the source essay is prefixed with a `[N]` ID (e.g., `[1]`, `[2]`, ...). Use these IDs when referencing paragraph numbers in your output rather than counting paragraphs yourself: counts drift on long texts, the IDs do not.
 
 ## Output Format
 
@@ -24,7 +24,7 @@ structural_analysis:
       paragraph_start: int   # First paragraph of the section (1-indexed)
       paragraph_end: int     # Last paragraph (inclusive; sections are contiguous ranges)
       function: "introduction" | "body" | "conclusion" | "transition"
-      # Do NOT emit word_count — the pipeline computes it from the source text.
+      # Leave out word_count — the pipeline computes it from the source text.
 
 quotable_passages:
   - id: string
@@ -221,7 +221,7 @@ concept_architecture:
 
 ## Fiction: Scene Beat Extraction
 
-**CRITICAL FOR FICTION:** For fiction, extract KEY STORY MOMENTS (scenes where things happen), not quotable metaphors. This is the primary content source for image generation in fiction.
+For fiction, extract key story moments (scenes where things happen), not quotable metaphors. Scene beats are the primary content source for fiction images, so a beat built on a figure of speech produces an image of the wrong thing.
 
 ### Scene Beat Structure
 
@@ -244,7 +244,7 @@ scene_beats:
 4. **Turning points** - Plot pivots
 5. **Character moments** - Defining behavior or decision
 
-### DO NOT Extract as Scene Beats
+### Not Scene Beats
 
 - Similes/metaphors (these are STYLE, not content)
 - Pure atmospheric description (use for mood, not subject)
@@ -322,7 +322,7 @@ character_canon:
 
 ### Rules
 
-- Derive details from the source text. Where the text is silent, INVENT one concrete, era- and genre-appropriate detail and keep it stable — vagueness ("average build") causes per-slide re-rolls of the character's look.
+- Derive details from the source text. Where the text is silent, invent one concrete, era- and genre-appropriate detail and keep it stable — vagueness ("average build") causes per-slide re-rolls of the character's look.
 - Use the exact same name strings as `characters_present` in scene_beats.
 - Write compact phrases, not sentences: "gaunt, sharp cheekbones, hooded grey eyes".
 - Omit `character_canon` entirely for non-fiction genres.

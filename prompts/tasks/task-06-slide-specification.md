@@ -38,6 +38,7 @@ slides:
         mood: string
         color_temperature: string
         metaphor_visualized: string
+        camera_angle: string  # close-up, medium, wide/establishing, overhead, POV
         style_notes: string
       color_usage:
         background: string (hex)
@@ -62,7 +63,7 @@ slides:
 ### Subheadline Rules
 - Maximum 12 words
 - Must be derived from the source material (a theme, phrase, or framing from the text)
-- Do NOT use generic labels like "ISSUE: 01", "CASE FILE", or other placeholder text
+- No generic placeholder labels such as "ISSUE: 01" or "CASE FILE"
 - Optional; use for:
   - Clarifying main headline
   - Strikethrough rhetoric
@@ -99,13 +100,13 @@ slides:
 ┌────────────────────────────────┐
 │                                │
 │         [IMAGE AREA]           │
-│            (60%)               │
+│            (65%)               │
 │                                │
 ├────────────────────────────────┤
 │ HEADLINE                       │
 │ Body text goes here with      │
 │ supporting content.            │
-│            (40%)               │
+│            (35%)               │
 └────────────────────────────────┘
 ```
 
@@ -176,7 +177,7 @@ content:
   banner_quote: "The struggle to find words is not a bug..."
 ```
 
-**Image generation:** Generate as **diptych** (single image with two halves) OR two separate images for composition.
+**Image generation:** The slide is rendered as a **diptych** (a single image with two halves).
 
 **Self-evidence rule:** Each half's image subject must be visually self-explanatory — a viewer should understand what it represents without reading the labels. Show objects in use or in context rather than as isolated artifacts.
 
@@ -359,7 +360,7 @@ Use for A-B-C comparisons (e.g., three tea schools, three approaches). Each colu
 
 ### Visual Subject Variety Rule
 
-Consecutive slides MUST differ visually — a presentation where every slide looks the same will bore the audience regardless of content quality.
+Consecutive slides should differ visually — a presentation where every slide looks the same will bore the audience regardless of content quality.
 
 - **Camera angle rotation**: `image_spec.camera_angle` must not be the same for more than 2 consecutive slides. Rotate across: close-up, medium shot, wide/establishing, overhead/plan view, POV
 - **Subject variety**: Consecutive slides must have different primary subjects. If slide 4 shows a ceramic bowl, slide 5 must show something else (a garden, a figure, an architectural space, etc.)
@@ -406,7 +407,7 @@ layout_assignments:
 
 ## Fiction Image Specification Rules
 
-**CRITICAL FOR FICTION:** For fiction, the `image_spec` must visualize **what happens in the scene**, NOT metaphorical language. Use `scene_visualized` instead of `metaphor_visualized`.
+For fiction, the `image_spec` visualizes **what happens in the scene**, not metaphorical language. Use `scene_visualized` instead of `metaphor_visualized`.
 
 ### Fiction Image Spec Structure
 
@@ -469,7 +470,7 @@ For fiction, each slide should visualize ONE of:
 3. **An establishing shot** - Setting the location
 4. **A key object** - Evidence, weapon, clue (if narratively important)
 
-### NEVER Visualize for Fiction
+### Not Image Subjects in Fiction
 
 - Abstract concepts extracted from dialogue
 - Similes taken literally (no moths, no frozen blood)

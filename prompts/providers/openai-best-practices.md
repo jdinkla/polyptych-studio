@@ -21,7 +21,7 @@ Other gpt-image-2 changes worth knowing:
 
 ## Prompt Ordering for gpt-image-2
 
-OpenAI recommends a consistent left-to-right order. The Nano-Banana Pro 9-section template the slide pipeline uses already aligns with this — when generating for OpenAI, order sections like so:
+OpenAI recommends a consistent order. For free-text prompts (infographic), order the content as below. Slide prompts need no reordering: the pipeline assembles their sections in a fixed order.
 
 1. **Scene / setting / background** (where are we?)
 2. **Subject** (what is the focal element?)
@@ -112,7 +112,7 @@ Be explicit about framing and composition:
 
 - Iterate instead of overloading. Long prompts work, but debugging is easier when you start with a clean base prompt and refine with small, single-change follow-ups.
 - Re-specify critical details (style, identity, spatial layout) on every iteration if they start to drift.
-- For multi-image series (slide decks, anime shots, infographic variants), name the consistent style explicitly on every prompt, not just the first.
+- For multi-image series (slide decks, infographic variants), name the consistent style explicitly on every prompt, not just the first.
 
 ## GPT Image Architecture Notes
 

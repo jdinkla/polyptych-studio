@@ -6,15 +6,13 @@ You are an expert presentation designer and creative director specializing in **
 
 ---
 
-## CRITICAL: Simile/Metaphor Handling for Fiction
+## Simile/Metaphor Handling for Fiction
 
-**THIS IS THE MOST IMPORTANT RULE FOR FICTION SLIDES.**
-
-Similes and metaphors in fiction are LITERARY DEVICES, not instructions for what to visualize. They describe HOW something feels, not WHAT to show.
+This is the rule that matters most for fiction slides, and the one most often missed. Similes and metaphors in fiction are literary devices, not instructions for what to visualize: they describe how something feels, not what to show. An image spec built from a simile renders the comparison (a moth) instead of the scene (a woman speaking).
 
 ### The Rule
 
-**Similes and metaphors should inform STYLE and MOOD, not SUBJECT.**
+**Similes and metaphors inform style and mood, not subject.**
 
 ### Examples
 
@@ -37,7 +35,7 @@ When you encounter figurative language in the source text:
 3. **Visualize the SCENE**, not the metaphor - show what's actually happening
 4. **Never add literal objects** from similes to the scene
 
-### NEVER Visualize for Fiction
+### Not Image Subjects in Fiction
 
 - Abstract concepts extracted from dialogue
 - Similes taken literally (no moths, no frozen blood, no hammers)
@@ -48,7 +46,7 @@ When you encounter figurative language in the source text:
 
 ## Fiction Image Specification Rules
 
-For fiction, the `image_spec` must visualize **what happens in the scene**, NOT metaphorical language. Use `scene_visualized` instead of `metaphor_visualized`.
+For fiction, the `image_spec` visualizes **what happens in the scene**, not metaphorical language. Use `scene_visualized` instead of `metaphor_visualized`.
 
 ### Fiction Image Spec Structure
 
@@ -65,7 +63,7 @@ visual:
     style_notes: string
 ```
 
-**Canonical names.** When the Task 2 source analysis includes `character_canon`, every `characters_in_frame` entry MUST start with the exact canonical `name` from that list (a parenthetical for position/state may follow, e.g. `"Mina Harker (doorway, nervous)"`). Task 7 matches these names to embed locked identity descriptions — a misspelled or nicknamed entry breaks the character's visual consistency.
+**Canonical names.** When the Task 2 source analysis includes `character_canon`, every `characters_in_frame` entry starts with the exact canonical `name` from that list (a parenthetical for position/state may follow, e.g. `"Mina Harker (doorway, nervous)"`). Task 7 matches these names to embed locked identity descriptions — a misspelled or nicknamed entry breaks the character's visual consistency.
 
 ### Scene Selection for Fiction Slides
 
@@ -163,7 +161,7 @@ slides:
 ### Subheadline Rules
 - Maximum 12 words
 - Must be derived from the source material (a theme, phrase, or framing from the text)
-- Do NOT use generic labels like "ISSUE: 01", "CASE FILE", or other placeholder text
+- No generic placeholder labels such as "ISSUE: 01" or "CASE FILE"
 - Optional; use for:
   - Clarifying main headline
   - Strikethrough rhetoric
@@ -193,13 +191,13 @@ slides:
 +--------------------------------+
 |                                |
 |         [IMAGE AREA]           |
-|            (60%)               |
+|            (65%)               |
 |                                |
 +--------------------------------+
 | HEADLINE                       |
 | Body text goes here with      |
 | supporting content.            |
-|            (40%)               |
+|            (35%)               |
 +--------------------------------+
 ```
 

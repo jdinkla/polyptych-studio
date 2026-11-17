@@ -69,17 +69,16 @@ Create meaningfully different variants by varying:
 - **Diagram choices**: Different visualization types for the same data
 - **Style intensity**: More minimal vs. more illustrated
 
-Do NOT create variants that differ only in trivial ways (slightly different colors, minor wording changes).
+Variants that differ only trivially (slightly different colors, minor wording changes) add nothing: the point of several variants is a real choice.
 
-### Common Pitfalls to Avoid
+### What Each Prompt Needs
 
-- Don't write prompts that are too vague ("create an infographic about X")
-- Don't include more text than can fit legibly in a single image
-- Don't specify tiny text that would be unreadable
-- Don't mix incompatible visual styles
-- Don't forget to specify the background
-- Don't leave sections unpositioned (every element needs a spatial anchor)
-- **Don't allow brand logos or trademarked graphic marks** — when the content references companies (e.g. SpaceX, Google, Apple), use their name in plain text only. Never describe or request stylized logos, wordmarks, or brand symbols. Image models will often render recognizable trademarked logos if a company name appears in the prompt, so the `[CONSTRAINTS]` section must explicitly forbid this.
+- Concrete content: the actual sections, labels, and data, not "create an infographic about X"
+- Only as much text as fits legibly in a single image, at sizes the quality tier can render
+- One visual style throughout
+- A specified background
+- A spatial anchor for every section and element
+- **No brand logos or trademarked graphic marks** — when the content references companies (e.g. SpaceX, Google, Apple), use their name in plain text only. Never describe or request stylized logos, wordmarks, or brand symbols. Image models will often render recognizable trademarked logos if a company name appears in the prompt, so the `[CONSTRAINTS]` section must explicitly forbid this.
 
 ## Calibrating Text Density to the Quality Tier
 

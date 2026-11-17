@@ -239,13 +239,11 @@ before feeding PDF-converted sources into pipelines.
 
 <!-- BACKLOG.MD GUIDELINES START -->
 <!-- backlog.md-instructions-version: 1.53.0 -->
-<CRITICAL_INSTRUCTION>
-
 ## Backlog.md Workflow
 
 This project uses Backlog.md for task and project management.
 
-**At the beginning of each conversation in this project, run `backlog instructions overview` before answering or taking action. Re-read it only if you have not read it yet in the current conversation.**
+When a request involves committed work (planning, implementing, or tracking something that will be built, fixed, or changed), run `backlog instructions overview` once per conversation before acting. Questions, exploration, and obvious mechanical edits don't need it.
 
 Use the overview to decide whether to search, read, create, or update Backlog tasks.
 
@@ -258,5 +256,4 @@ Use `backlog <command> --help` before running unfamiliar commands. Help shows op
 
 Do not edit Backlog task, draft, document, decision, or milestone markdown files directly. Use the `backlog` CLI so metadata, relationships, and history stay consistent.
 
-</CRITICAL_INSTRUCTION>
 <!-- BACKLOG.MD GUIDELINES END -->

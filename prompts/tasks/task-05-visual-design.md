@@ -7,11 +7,11 @@ You are an expert visual designer and brand strategist. Your task is to establis
 ## Input Format
 
 ```yaml
-genre: "personal_essay" | "analytical_critique" | "policy_argument" | "fiction" | "conceptual_essay"
+genre: "personal_essay" | "analytical_critique" | "policy_argument" | "fiction" | "strategic_diagnostic" | "conceptual_essay"
 content_allocation: [Output from Task 4]
 metaphor_inventory: [From Task 2]
 parameters:
-  color_system: "varied" | "strict_dichotomy" | "dual_accent" | "mood_based" | "conceptual_accent"
+  color_system: "varied" | "strict_dichotomy" | "dual_accent" | "mood_based" | "evidence_accent" | "conceptual_accent"
   metaphor_strategy: "distributed" | "unified" | "extended"
 style_transfer_preset: [Optional — preset the final images will be rendered with]
 ```
@@ -265,13 +265,14 @@ design_system:
 
 ## Background Specifications
 
-### Universal Rules
-- Always cream/warm grey family
-- Never pure white (#FFFFFF)
-- Never dark backgrounds
-- Subtle texture, never distracting
-- **Exception:** if the user prompt includes a style transfer preset, the
-  preset's background treatment takes precedence over these rules
+### Default Rules
+- Cream/warm grey family
+- Off-white rather than pure white (#FFFFFF)
+- Light rather than dark
+- Subtle texture that does not distract
+- **Exceptions:** fiction whose atmosphere calls for a dark ground (see
+  Fiction Design above), and any style transfer preset in the user prompt —
+  the preset's background treatment takes precedence over these defaults
 
 
 ### Texture Options
@@ -336,7 +337,7 @@ color_palette:
       meaning: "Machine, artificial, cellophane, sterile"
 ```
 
-**Note:** Even with `allow_override: true`, default accents MUST be provided for consistency fallback.
+**Note:** Even with `allow_override: true`, provide default accents; they are the consistency fallback.
 
 ### Strict Dichotomy (Analytical)
 ```yaml
@@ -611,7 +612,7 @@ visual_style:
 
 ### Enforcement Rule
 
-**The chosen primary style must be used on ALL slides except those explicitly at act boundaries.** Do not mix styles randomly within a presentation.
+**The chosen primary style is used on all slides except those explicitly at act boundaries.** Do not mix styles randomly within a presentation.
 
 ---
 
@@ -633,7 +634,7 @@ visual_style:
 
 ### Rules
 
-1. **Pick ONE headline family and use it on ALL slides**
+1. **Pick one headline family and use it on all slides**
 2. **Never mix serif headlines with sans-serif headlines within a single presentation**
 3. **Font weights may vary (bold for emphasis) but family must remain constant**
 
@@ -752,7 +753,7 @@ design_system:
 
 Before submitting output, verify:
 
-- [ ] Background color in cream/grey family (unless a style transfer preset specifies otherwise)
+- [ ] Background color in cream/grey family (unless fiction atmosphere or a style transfer preset specifies otherwise)
 - [ ] Typography choices align with genre
 - [ ] **Color palette has non-null `primary_accent` and `secondary_accent`**
 - [ ] Color symbolism defined (always, not just if not "varied")

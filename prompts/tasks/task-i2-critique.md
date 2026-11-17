@@ -83,10 +83,9 @@ If a style preset is provided:
 
 ### 7. Specificity Check (`vague_or_overloaded`)
 
-- Are all quoted in-image strings in the language of the I0 title? A label described or quoted in another language (e.g. "East" for a German "Ost") renders wrong — flag it as `important`
-
 - Is each section described concretely enough to render correctly (positions, colors, exact text)?
 - Is any single region overloaded with more elements than can render legibly?
+- Are all quoted in-image strings in the language of the I0 title? A label described or quoted in another language (e.g. "East" for a German "Ost") renders wrong — flag it as `important`
 
 ---
 

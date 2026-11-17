@@ -14,7 +14,7 @@ source_essay: |
 compression_ratio: float
 ```
 
-**Paragraph numbering:** Each paragraph in the source essay is prefixed with a `[N]` ID (e.g., `[1]`, `[2]`, ...). Use these IDs directly when referencing `source_paragraph` and `source_paragraphs` in your output. Do NOT count paragraphs yourself — always use the `[N]` IDs provided in the text.
+**Paragraph numbering:** Each paragraph in the source essay is prefixed with a `[N]` ID (e.g., `[1]`, `[2]`, ...). Use these IDs when referencing `source_paragraph` and `source_paragraphs` in your output rather than counting paragraphs yourself: counts drift on long texts, the IDs do not.
 
 ## Output Format
 
@@ -31,7 +31,7 @@ allocations:
     body_text:
       summary: string
       source_paragraphs: [int]
-      # Do NOT emit compression_applied — the pipeline computes it
+      # Leave out compression_applied — the pipeline computes it
       # (source words / summary words) from the actual text.
     quote:
       text: string | null
@@ -155,7 +155,7 @@ Create A-vs-B (or A-vs-B-vs-C) framing from source contrasts.
 
 ## Fiction Content Allocation
 
-**CRITICAL FOR FICTION:** For fiction, content allocation must be driven by **scene beats** (from Task 2), not metaphors. Each slide should visualize a STORY MOMENT, not figurative language.
+For fiction, content allocation is driven by **scene beats** (from Task 2), not metaphors: each slide visualizes a story moment, not figurative language.
 
 ### Fiction vs Essay Allocation
 
@@ -179,7 +179,7 @@ For fiction, headlines should describe WHAT HAPPENS, not metaphorical concepts:
 
 ### Fiction Scene Beat Mapping
 
-Each fiction slide MUST reference a `scene_beat_id` from Task 2's `scene_beats` output:
+Each fiction slide references a `scene_beat_id` from Task 2's `scene_beats` output:
 
 ```yaml
 # Task 2 scene_beats output:

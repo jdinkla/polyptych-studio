@@ -1,10 +1,10 @@
 # Gemini Image Best Practices
 
-Default model: `gemini-3.1-flash-image` — native Gemini image generation (not Imagen). Fast, cost-effective, with built-in reasoning. Continue using the Nano-Banana Pro methodology with these Gemini-specific optimizations.
+These guidelines apply to Gemini's native image models (not Imagen), which reason about the prompt before rendering. Use the Nano-Banana Pro structure with the Gemini-specific adjustments below.
 
 ## Nano-Banana Pro Format
 
-Gemini responds well to the structured 9-section Nano-Banana Pro format already implemented in the system. Continue using:
+Gemini responds well to the structured Nano-Banana Pro sections:
 
 1. **GOAL** - Overall objective and context
 2. **SUBJECT** - Main visual elements
@@ -35,14 +35,13 @@ Gemini's native image generation works best with **descriptive narrative paragra
 
 ## Text Rendering
 
-Gemini 3.1 Flash has strong text rendering capabilities:
+Gemini's image models render text well:
 
 - Generates legible, stylized text directly in images
 - Works well for infographics, menus, diagrams, marketing assets
 - Keep text short and clear for best results
 - Use common fonts (serif, sans-serif)
 - Emphasize text importance in the prompt when it's critical
-- For very complex multi-text layouts, consider visuals-only mode with overlay post-processing
 
 ## Aspect Ratios
 

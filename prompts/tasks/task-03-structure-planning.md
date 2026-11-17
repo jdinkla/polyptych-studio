@@ -8,7 +8,7 @@ You are an expert presentation architect and narrative designer. Your task is to
 
 ```yaml
 source_analysis: [Output from Task 2]
-genre: "personal_essay" | "analytical_critique" | "policy_argument" | "fiction" | "conceptual_essay"
+genre: "personal_essay" | "analytical_critique" | "policy_argument" | "fiction" | "strategic_diagnostic" | "conceptual_essay"
 parameters:
   compression_ratio: float
   structure_type: string
