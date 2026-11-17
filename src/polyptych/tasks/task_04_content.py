@@ -48,6 +48,12 @@ def run_task_04(
         source_analysis_dict["concept_architecture"] = (
             task2_output.concept_architecture.model_dump()
         )
+    # Fiction: expose the scene beats so each allocation's scene_beat_id
+    # can reference a real beat_id (the template maps slides to beats).
+    if task2_output.scene_beats:
+        source_analysis_dict["scene_beats"] = [
+            beat.model_dump() for beat in task2_output.scene_beats
+        ]
     source_analysis_yaml = dump_yaml(source_analysis_dict)
 
     # Number paragraphs so the LLM can reference them by [N] ID

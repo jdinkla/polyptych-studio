@@ -62,7 +62,7 @@ slides:
 
 ### Subheadline Rules
 - Maximum 12 words
-- Must be derived from the source material (a theme, phrase, or framing from the text)
+- Must be derived from the source material as it reaches you here: the Task 4 allocation's subheadline when it has one, otherwise a theme, phrase, or framing from the allocated text or the Task 2 source analysis
 - No generic placeholder labels such as "ISSUE: 01" or "CASE FILE"
 - Optional; use for:
   - Clarifying main headline
@@ -479,7 +479,7 @@ For fiction, each slide should visualize ONE of:
 
 ### Fiction Slide-to-Scene Mapping
 
-When creating fiction slide specs, map from `scene_beats` (Task 2):
+When creating fiction slide specs, map from the `scene_beats` in the Task 2 source analysis: use the beat whose `beat_id` matches the slide's `scene_beat_id` in the Task 4 allocation.
 
 ```yaml
 # From Task 2 scene_beat:

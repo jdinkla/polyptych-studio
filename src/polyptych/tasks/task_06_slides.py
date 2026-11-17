@@ -59,6 +59,13 @@ def run_task_06(
         "metaphor_inventory": task2_output.metaphor_inventory.model_dump(),
         "emotional_arc": task2_output.emotional_arc.model_dump(),
     }
+    # Fiction: expose the scene beats so each slide's image spec can be built
+    # from the beat its task4 scene_beat_id names (who is present, where,
+    # what happens) rather than from the compressed body text alone.
+    if task2_output.scene_beats:
+        source_analysis["scene_beats"] = [
+            beat.model_dump() for beat in task2_output.scene_beats
+        ]
     # Fiction: expose the canonical character sheets so characters_in_frame
     # uses the exact canonical names (task7 matches identity locks on them).
     if task2_output.character_canon:

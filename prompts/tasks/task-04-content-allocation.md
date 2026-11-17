@@ -182,7 +182,7 @@ For fiction, headlines should describe WHAT HAPPENS, not metaphorical concepts:
 
 ### Fiction Scene Beat Mapping
 
-Each fiction slide references a `scene_beat_id` from Task 2's `scene_beats` output:
+For fiction, the source analysis includes Task 2's `scene_beats`. Each fiction slide references one of them by its `beat_id` in `scene_beat_id`; use only IDs from that list, because Task 6 looks the beat up by this ID:
 
 ```yaml
 # Task 2 scene_beats output:

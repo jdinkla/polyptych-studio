@@ -28,7 +28,7 @@ This is the rule that matters most for fiction slides, and the one most often mi
 
 ### How to Apply This
 
-When you encounter figurative language in the source text:
+You see the source through the Task 4 allocation (headline, body text, quote, callout) and the Task 2 scene beats, not the full text. When you encounter figurative language there:
 
 1. **Identify the emotion/quality** the simile conveys (weariness, danger, beauty, etc.)
 2. **Translate to visual style** - lighting, color temperature, camera angle, mood
@@ -76,7 +76,7 @@ For fiction, each slide should visualize ONE of:
 
 ### Fiction Slide-to-Scene Mapping
 
-When creating fiction slide specs, map from `scene_beats` (Task 2):
+When creating fiction slide specs, map from the `scene_beats` in the Task 2 source analysis: use the beat whose `beat_id` matches the slide's `scene_beat_id` in the Task 4 allocation. The beat gives who is present, where, and what happens, which the compressed body text often leaves out.
 
 ```yaml
 # From Task 2 scene_beat:
@@ -161,7 +161,7 @@ slides:
 
 ### Subheadline Rules
 - Maximum 12 words
-- Must be derived from the source material (a theme, phrase, or framing from the text)
+- Must be derived from the source material as it reaches you here: the Task 4 allocation's subheadline when it has one, otherwise a theme, phrase, or framing from the allocated text or the Task 2 source analysis
 - No generic placeholder labels such as "ISSUE: 01" or "CASE FILE"
 - Optional; use for:
   - Clarifying main headline
