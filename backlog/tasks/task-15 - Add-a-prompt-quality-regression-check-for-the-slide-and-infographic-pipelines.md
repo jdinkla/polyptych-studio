@@ -4,6 +4,7 @@ title: Add a prompt-quality regression check for the slide and infographic pipel
 status: To Do
 assignee: []
 created_date: '2026-11-26T13:56:14Z'
+updated_date: '2026-11-26T13:56:20Z'
 labels:
   - testing
   - prompts
@@ -13,6 +14,7 @@ references:
   - examples/about-polyptych-studio.md
   - prompts/tasks
 priority: medium
+type: feature
 ordinal: 15000
 ---
 
