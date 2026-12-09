@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Default OpenAI text models are now `gpt-6.2-sol` (fast) and `gpt-6.2-astra`
+  (thinking), replacing `gpt-5.6-sol` and `gpt-6-astra`. Both are cheaper than
+  their predecessors. Fast tasks send reasoning effort `low` to them, because
+  GPT-6.2 rejects `none`.
+
 ## [0.4.2] - 2026-12-09
 
 ### Added

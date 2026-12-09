@@ -101,8 +101,8 @@ def test_current_default_models():
     assert config.providers["gemini"]["fast"] == "gemini-3.8-flash"
     assert config.providers["vertex"]["fast"] == "gemini-3.8-flash"
     assert config.providers["openai"] == {
-        "fast": "gpt-5.6-sol",
-        "thinking": "gpt-6-astra",
+        "fast": "gpt-6.2-sol",
+        "thinking": "gpt-6.2-astra",
     }
     assert config.providers["anthropic"] == {
         "fast": "claude-sonnet-5-5",

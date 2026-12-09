@@ -20,6 +20,9 @@ T = TypeVar("T", bound=BaseModel)
 def _reasoning_kwargs(model: str, thinking_budget: int | None) -> dict:
     """Translate tier intent for the configured models, not an exact token budget."""
     for name, fast_effort in (
+        # GPT-6 and later reject effort "none"; "low" is their fast setting.
+        ("gpt-6.2-sol", "low"),
+        ("gpt-6.2-astra", "low"),
         ("gpt-5.6-sol", "none"),
         ("gpt-5.6-terra", "none"),
         ("gpt-6-astra", "low"),

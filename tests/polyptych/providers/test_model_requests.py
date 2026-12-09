@@ -67,6 +67,8 @@ def test_gemini_tier_requests(provider_type, structured, tier, model, monkeypatc
 @pytest.mark.parametrize(
     "provider_type,model,fast_effort",
     [
+        (OpenAITextProvider, "gpt-6.2-sol", "low"),
+        (OpenAITextProvider, "gpt-6.2-astra", "low"),
         (OpenAITextProvider, "gpt-5.6-sol", "none"),
         (OpenAITextProvider, "gpt-5.6-terra", "none"),
         (OpenAITextProvider, "gpt-6-astra", "low"),
