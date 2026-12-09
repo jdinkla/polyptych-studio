@@ -3,9 +3,11 @@ id: TASK-16
 title: >-
   Infographic: portrait design fails I2 validation and ignores the run's aspect
   ratio
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@claude'
 created_date: '2026-12-09T15:39:55Z'
+updated_date: '2026-12-09T15:40:11Z'
 labels: []
 dependencies: []
 priority: high
@@ -26,3 +28,13 @@ Found on 2026-12-09 in a live run with --text-provider openai (gpt-6.2-astra / g
 - [ ] #3 The aspect ratio recorded in I2's generation notes equals the run's aspect ratio
 - [ ] #4 A live infographic run with --text-provider openai completes I0 to I2 on sources/7_v2.md
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Widen GenerationNotes.aspect_ratio to the CLI choices (add 3:4 and 9:16).
+2. Pass the run aspect ratio into I1 and I2; the prompts state it and the orientation derived from it.
+3. Set I1 orientation and I2 generation_notes.aspect_ratio from the run value in code (also after refine), so the record matches what is rendered.
+4. Correct the aspect_ratio line in prompts/tasks/task-i2-prompts.md.
+5. Unit tests, then the live OpenAI run through the private repo with an editable override.
+<!-- SECTION:PLAN:END -->
