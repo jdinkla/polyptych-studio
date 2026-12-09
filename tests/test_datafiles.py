@@ -104,3 +104,18 @@ def test_extension_model_configs_merge_over_wheel_defaults(
         "gemini": "custom",
         "xai": "custom",
     }
+
+
+def test_image_presets_lists_core_and_extension_presets(bundled, tmp_path, monkeypatch):
+    from polyptych import presets
+
+    monkeypatch.setattr(presets, "_EXTRA_PRESET_DIRS", [])
+    assert presets.image_presets() == {"gem": {"provider": "gemini"}}
+    extension = tmp_path / "extension"
+    extension.mkdir()
+    (extension / "image-presets.yaml").write_text("mine: {provider: xai}\n")
+    presets.register_preset_dir(extension)
+    assert presets.image_presets() == {
+        "gem": {"provider": "gemini"},
+        "mine": {"provider": "xai"},
+    }

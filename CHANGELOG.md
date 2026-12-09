@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `polyptych.ext.image_presets()` returns every image preset by name, the
+  core's merged with an extension's, for listing them in a UI.
+
 ### Changed
 
 - An extension's `model_config.yaml` and `image_model_config.yaml`

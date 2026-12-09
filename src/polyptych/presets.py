@@ -180,6 +180,18 @@ def _suggest(name: str, candidates: list[str]) -> str:
     return f" (did you mean {matches[0]!r}?)" if matches else ""
 
 
+def image_presets() -> dict[str, dict[str, Any]]:
+    """Return every image preset by name: the core's plus registered dirs'.
+
+    Use this to list presets (for a UI or help text) instead of reading one
+    repo's ``image-presets.yaml``, which misses the presets it inherits.
+    """
+    return {
+        name: settings or {}
+        for name, settings in _load_yaml("image-presets.yaml").items()
+    }
+
+
 def load_image_preset(name: str) -> dict[str, Any]:
     """Load a single image preset by name.
 
