@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-09
+
 ### Changed
 
 - Default OpenAI text models are now `gpt-6.2-sol` (fast) and `gpt-6.2-astra`
