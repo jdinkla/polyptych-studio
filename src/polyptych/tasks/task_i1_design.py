@@ -1,8 +1,16 @@
 """Task I1: Design Specification for Infographic Pipeline."""
 
+from typing import Literal
+
 from ..client import TextClient
 from ..models import TaskI0Output, TaskI1Output
 from ..prompt_loader import load_infographic_task_prompt
+
+
+def orientation_for(aspect_ratio: str) -> Literal["landscape", "portrait"]:
+    """Orientation of a ``W:H`` aspect ratio; square counts as landscape."""
+    width, height = (float(part) for part in aspect_ratio.split(":", 1))
+    return "portrait" if height > width else "landscape"
 
 
 def run_task_i1(
@@ -12,6 +20,7 @@ def run_task_i1(
     model: str,
     style_prompt: str | None = None,
     max_output_tokens: int | None = None,
+    aspect_ratio: str | None = None,
 ) -> TaskI1Output:
     """Run Task I1: Design Specification for Infographic.
 
@@ -26,6 +35,9 @@ def run_task_i1(
         style_prompt: Optional style transfer preset the final image will be
             rendered with; the design should align with it.
         max_output_tokens: Optional max output token limit.
+        aspect_ratio: Aspect ratio the image will be rendered at (``W:H``).
+            When given, the design is made for that canvas and
+            ``orientation`` is set from it.
 
     Returns:
         TaskI1Output with design specification.
@@ -60,6 +72,16 @@ instead of inventing a conflicting one.
 {style_prompt}
 """
 
+    canvas_section = ""
+    if aspect_ratio:
+        canvas_section = f"""
+## Canvas
+
+The image will be rendered at aspect ratio {aspect_ratio}
+({orientation_for(aspect_ratio)}). Design the layout and section placement for
+that canvas and set `orientation` to "{orientation_for(aspect_ratio)}".
+"""
+
     user_prompt = f"""Please create an infographic design specification based on the following content analysis.
 
 ## Content Analysis (I0)
@@ -84,7 +106,7 @@ Recommended Sections: {i0_output.content_structure.section_count}
 
 ### Visualizable Data
 {visualizable_summary}
-{style_section}
+{style_section}{canvas_section}
 ---
 
 Design the infographic following the methodology in the system instructions:
@@ -105,5 +127,10 @@ Output the complete design specification in the structured format specified."""
         max_output_tokens=max_output_tokens,
         task="i1",
     )
+
+    if aspect_ratio:
+        # The image is rendered at the run's aspect ratio whatever the model
+        # answered, so the recorded orientation follows the run.
+        result.orientation = orientation_for(aspect_ratio)
 
     return result

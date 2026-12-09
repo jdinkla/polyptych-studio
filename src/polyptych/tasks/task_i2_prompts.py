@@ -4,6 +4,21 @@ from ..client import TextClient
 from ..models import TaskI0Output, TaskI1Output, TaskI2Output
 from ..prompt_loader import load_infographic_task_prompt, load_provider_guidelines
 from ..text_utils import fold_negatives_into_prompt
+from .task_i1_design import orientation_for
+
+
+def apply_run_aspect_ratio(
+    output: TaskI2Output, aspect_ratio: str | None
+) -> TaskI2Output:
+    """Record the run's aspect ratio in every variant's generation notes.
+
+    The image step renders at the run's aspect ratio, not at the one the model
+    wrote, so the notes are set in code to match what is rendered.
+    """
+    if aspect_ratio:
+        for variant in output.variants:
+            variant.generation_notes.aspect_ratio = aspect_ratio  # type: ignore[assignment]
+    return output
 
 
 def fold_variant_negatives(output: TaskI2Output) -> TaskI2Output:
@@ -32,6 +47,7 @@ def run_task_i2(
     max_output_tokens: int | None = None,
     provider: str = "gemini",
     quality: str | None = None,
+    aspect_ratio: str | None = None,
 ) -> TaskI2Output:
     """Run Task I2: Image Prompt Generation for Infographic.
 
@@ -50,6 +66,9 @@ def run_task_i2(
         provider: Image generation provider for best-practices guidelines.
         quality: Resolved rendering quality tier (e.g. "low", "medium",
             "high"), used to calibrate in-image text density.
+        aspect_ratio: Aspect ratio the image will be rendered at (``W:H``).
+            When given, it replaces the orientation recorded in I1 and is
+            written to each variant's generation notes.
 
     Returns:
         TaskI2Output with prompt variants.
@@ -99,6 +118,13 @@ amount and size of in-image text accordingly (see "Calibrating Text Density
 to the Quality Tier" in the system instructions).
 """
 
+    if aspect_ratio:
+        orientation_line = (
+            f"{orientation_for(aspect_ratio)}\nAspect Ratio: {aspect_ratio}"
+        )
+    else:
+        orientation_line = i1_output.orientation
+
     user_prompt = f"""Please generate {num_variants} infographic image prompt variant(s) based on the following analysis and design.
 
 ## Content Analysis (I0)
@@ -113,7 +139,7 @@ Thesis: {i0_output.thesis}
 ## Design Specification (I1)
 
 Layout: {i1_output.layout_type}
-Orientation: {i1_output.orientation}
+Orientation: {orientation_line}
 Visual Style: {i1_output.visual_style}
 Icon Style: {i1_output.icon_style}
 Title Treatment: {i1_output.title_treatment}
@@ -144,4 +170,4 @@ Output all variants in the structured format specified."""
         task="i2",
     )
 
-    return fold_variant_negatives(result)
+    return apply_run_aspect_ratio(fold_variant_negatives(result), aspect_ratio)

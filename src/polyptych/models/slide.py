@@ -632,7 +632,7 @@ class ImagePromptSections(BaseModel):
 class GenerationNotes(BaseModel):
     """Generation configuration notes."""
 
-    aspect_ratio: Literal["16:9", "4:3", "1:1"]
+    aspect_ratio: Literal["16:9", "4:3", "3:4", "9:16", "1:1"]
     negative_prompts: list[str] | None = None
     key_requirements: list[str]
 

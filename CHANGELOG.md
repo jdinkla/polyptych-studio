@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Infographic runs no longer fail in I2 when the design is portrait. The I2
+  prompt asked for aspect ratio `9:16`, which the schema rejected;
+  `GenerationNotes.aspect_ratio` now accepts every `--aspect-ratio` choice.
+- The infographic design now follows the run's aspect ratio. I1 and I2 are told
+  the ratio the image is rendered at, and the recorded orientation and aspect
+  ratio are set from it. Before, I1 could design a portrait page that was then
+  rendered at 16:9.
+
 ## [0.4.3] - 2026-12-09
 
 ### Changed

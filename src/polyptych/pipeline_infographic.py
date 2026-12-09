@@ -28,6 +28,7 @@ from .pipeline_config import (
 )
 from .run_config import InfographicRunConfig
 from .text_utils import fold_negatives_into_prompt
+from .tasks.task_i2_prompts import apply_run_aspect_ratio
 from .tasks import (
     run_task_i0,
     run_task_i1,
@@ -85,7 +86,10 @@ class SlidePipelineInfographicMixin(PipelineMixin):
         return result
 
     def run_task_i1(
-        self, i0_output: TaskI0Output, style_prompt: str | None = None
+        self,
+        i0_output: TaskI0Output,
+        style_prompt: str | None = None,
+        aspect_ratio: str | None = None,
     ) -> TaskI1Output:
         """Run Task I1: Design Specification for Infographic."""
         log = _make_step_logger("i1")
@@ -97,6 +101,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
             model=self._model_for("i1"),
             style_prompt=style_prompt,
             max_output_tokens=self._max_tokens_for("i1"),
+            aspect_ratio=aspect_ratio,
         )
         self._save_yaml(result.model_dump(), INFOGRAPHIC_OUTPUT_FILES["i1"])
         log(f"  Layout: {result.layout_type} ({result.orientation})")
@@ -112,6 +117,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
         style_prompt: str | None = None,
         provider: str = "gemini",
         quality: str | None = None,
+        aspect_ratio: str | None = None,
     ) -> TaskI2Output:
         """Run Task I2: Image Prompt Generation for Infographic."""
         log = _make_step_logger("i2")
@@ -127,6 +133,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
             max_output_tokens=self._max_tokens_for("i2"),
             provider=provider,
             quality=quality,
+            aspect_ratio=aspect_ratio,
         )
         self._save_yaml(result.model_dump(), INFOGRAPHIC_OUTPUT_FILES["i2"])
         log(f"  Variants generated: {len(result.variants)}")
@@ -161,6 +168,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
         quality: str | None = None,
         skip_critique: bool = True,
         critique_rounds: int = 1,
+        aspect_ratio: str | None = None,
     ) -> TaskI2Output:
         """Run Task I2 with optional critique-refine loop.
 
@@ -179,6 +187,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
             quality: Resolved rendering quality tier.
             skip_critique: If True, skip the critique-refine loop.
             critique_rounds: Number of critique-refine iterations.
+            aspect_ratio: Aspect ratio the image will be rendered at.
 
         Returns:
             TaskI2Output — final refined version, or v1 if critique skipped.
@@ -193,6 +202,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
                 style_prompt=style_prompt,
                 provider=provider,
                 quality=quality,
+                aspect_ratio=aspect_ratio,
             )
 
         log = _make_step_logger("i2")
@@ -208,6 +218,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
             max_output_tokens=self._max_tokens_for("i2"),
             provider=provider,
             quality=quality,
+            aspect_ratio=aspect_ratio,
         )
         log(f"  Variants generated: {len(current.variants)}")
 
@@ -257,6 +268,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
                 provider=provider,
                 max_output_tokens=self._max_tokens_for("i2_refine"),
             )
+            apply_run_aspect_ratio(current, aspect_ratio)
             self._save_yaml(current.model_dump(), f"task-i2-{step}-prompts.yaml")
             log(f"  Saved → task-i2-{step}-prompts.yaml")
 
@@ -400,7 +412,9 @@ class SlidePipelineInfographicMixin(PipelineMixin):
             # i0 precedes i1 and is generated or loaded before this point.
             assert task_i0_output is not None
             task_i1_output = self.run_task_i1(
-                i0_output=task_i0_output, style_prompt=style_prompt
+                i0_output=task_i0_output,
+                style_prompt=style_prompt,
+                aspect_ratio=config.aspect_ratio,
             )
             print()
 
@@ -418,6 +432,7 @@ class SlidePipelineInfographicMixin(PipelineMixin):
                 quality=config.quality,
                 skip_critique=config.skip_critique,
                 critique_rounds=config.critique_rounds,
+                aspect_ratio=config.aspect_ratio,
             )
             print()
         elif INFOGRAPHIC_STEPS.index(

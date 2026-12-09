@@ -101,7 +101,7 @@ short.
 ## Generation Notes
 
 For each variant, provide:
-- **aspect_ratio**: Use the orientation from I1 (landscape = "16:9", portrait = "9:16")
+- **aspect_ratio**: Use the aspect ratio given in the request. If none is given, derive it from the I1 orientation (landscape = "16:9", portrait = "9:16")
 - **negative_prompts**: Things to avoid (blurry text, photographic elements if using illustration, etc.)
 - **key_requirements**: Critical elements that must be present for the infographic to succeed
 

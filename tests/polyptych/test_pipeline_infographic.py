@@ -287,6 +287,52 @@ class TestRunInfographicPipeline:
         images = list((pipeline.output_dir / "images").glob("infographic-*"))
         assert images == []
 
+    def test_portrait_run_sets_orientation_and_aspect_ratio(
+        self,
+        tmp_path,
+        source_text,
+        infographic_model_config,
+        mock_client,
+    ):
+        """The run's aspect ratio decides orientation and the recorded ratio.
+
+        The mocked model answers landscape / 16:9; the run is 9:16, which is
+        what the image step renders.
+        """
+        mock_client.register_structured("i0", _i0())
+        mock_client.register_structured("i1", _i1())
+        mock_client.register_structured("i2", TaskI2Output(variants=[_variant(1)]))
+        pipeline = _build_pipeline(
+            tmp_path,
+            source_text,
+            infographic_model_config,
+            mock_client,
+        )
+
+        pipeline.run_infographic_pipeline(
+            InfographicRunConfig(
+                provider="gemini",
+                num_variants=1,
+                skip_images=True,
+                aspect_ratio="9:16",
+            )
+        )
+
+        i1_prompt = mock_client.calls_for("i1")[0]["prompt"]
+        assert "aspect ratio 9:16" in i1_prompt
+        assert 'set `orientation` to "portrait"' in i1_prompt
+        i2_prompt = mock_client.calls_for("i2")[0]["prompt"]
+        assert "Orientation: portrait\nAspect Ratio: 9:16" in i2_prompt
+
+        i1 = yaml.safe_load(
+            (pipeline.output_dir / INFOGRAPHIC_OUTPUT_FILES["i1"]).read_text()
+        )
+        assert i1["orientation"] == "portrait"
+        i2 = yaml.safe_load(
+            (pipeline.output_dir / INFOGRAPHIC_OUTPUT_FILES["i2"]).read_text()
+        )
+        assert i2["variants"][0]["generation_notes"]["aspect_ratio"] == "9:16"
+
     def test_invalid_from_step_raises(
         self,
         tmp_path,
@@ -485,3 +531,25 @@ def test_infographic_images_fold_negatives(
         )
 
     assert image_client.prompts == [variant.full_prompt + "\n\nAVOID: icons, gradients."]
+
+
+@pytest.mark.parametrize("aspect_ratio", ["16:9", "4:3", "3:4", "9:16", "1:1"])
+def test_generation_notes_accept_every_cli_aspect_ratio(aspect_ratio):
+    notes = GenerationNotes(aspect_ratio=aspect_ratio, key_requirements=["x"])
+    assert notes.aspect_ratio == aspect_ratio
+
+
+@pytest.mark.parametrize(
+    ("aspect_ratio", "expected"),
+    [
+        ("16:9", "landscape"),
+        ("4:3", "landscape"),
+        ("1:1", "landscape"),
+        ("3:4", "portrait"),
+        ("9:16", "portrait"),
+    ],
+)
+def test_orientation_for(aspect_ratio, expected):
+    from polyptych.tasks.task_i1_design import orientation_for
+
+    assert orientation_for(aspect_ratio) == expected
