@@ -1,0 +1,28 @@
+---
+id: TASK-16
+title: >-
+  Infographic: portrait design fails I2 validation and ignores the run's aspect
+  ratio
+status: To Do
+assignee: []
+created_date: '2026-12-09T15:39:55Z'
+labels: []
+dependencies: []
+priority: high
+type: bug
+ordinal: 16000
+---
+
+## Description
+
+<!-- SECTION:DESCRIPTION:BEGIN -->
+Found on 2026-12-09 in a live run with --text-provider openai (gpt-6.2-astra / gpt-6.2-sol): I1 chose orientation portrait, and I2 then failed validation in 4 of 4 attempts (aspect_ratio '9:16' rejected, or the field omitted). Cause: prompts/tasks/task-i2-prompts.md tells the model to write portrait as '9:16', but GenerationNotes.aspect_ratio only allows 16:9, 4:3 and 1:1. The OpenAI provider sends the schema with strict false, so the model follows the prompt. Second defect behind it: I1 picks the orientation freely and never learns the run's aspect ratio, while the image step always renders at the run's aspect ratio (default 16:9). A portrait design is therefore rendered landscape. The CLI offers 3:4 and 9:16 for infographics.
+<!-- SECTION:DESCRIPTION:END -->
+
+## Acceptance Criteria
+<!-- AC:BEGIN -->
+- [ ] #1 An infographic run whose aspect ratio is 9:16 or 3:4 passes I2 validation
+- [ ] #2 I1 and I2 are told the run's aspect ratio, and the design orientation follows it
+- [ ] #3 The aspect ratio recorded in I2's generation notes equals the run's aspect ratio
+- [ ] #4 A live infographic run with --text-provider openai completes I0 to I2 on sources/7_v2.md
+<!-- AC:END -->
