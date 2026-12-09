@@ -5,7 +5,11 @@
 # Text generation: Gemini, OpenAI, xAI, and Anthropic are supported with a
 # fallback chain. Image generation: Gemini and OpenAI (xAI / Vertex optional).
 
-export GOOGLE_API_KEY=...      # Gemini (text + image)
-export OPENAI_API_KEY=...      # OpenAI (text + GPT Image)
-export XAI_API_KEY=...         # xAI / Grok (optional)
-export ANTHROPIC_API_KEY=...   # Anthropic Claude (optional, text fallback)
+export GOOGLE_API_KEY=$(gopass show shared/GOOGLE_API_KEY)
+export OPENAI_API_KEY=$(gopass show shared/OPENAI_API_KEY)
+export XAI_API_KEY=$(gopass show shared/GROK_API_KEY)
+export ELEVENLABS_API_KEY=$(gopass show shared/ELEVENLABS_API_KEY)
+export ANTHROPIC_API_KEY=$(gopass show shared/ANTHROPIC_API_KEY)
+export YOUTUBE_CLIENT_ID=$(gopass show shared/YOUTUBE_CLIENT_ID)
+export YOUTUBE_CLIENT_SECRET=$(gopass show shared/YOUTUBE_CLIENT_SECRET)
+export UV_PUBLISH_TOKEN=$(gopass show shared/pypi)
