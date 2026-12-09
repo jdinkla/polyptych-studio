@@ -7,6 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Task prompt templates and provider guides state rules plainly, with the
+  reason, instead of in emphasis wording (CRITICAL, MUST, NEVER). Stale and
+  contradictory instructions are gone, and the unused `task-critique.md`
+  template is removed.
+- Task 7 keeps tonal variation within the range the style preset and design
+  system set, so a dark preset such as noir is no longer told to alternate
+  with light slides. The design system's `transition_rule` decides which
+  slides use the secondary style.
+- Slide templates (task 6 and task 7) keep in-image text in the source's
+  language, as the infographic templates already did.
+- A fiction deck ends where the source ends instead of forcing a resolution
+  slide; task 3 states how the slide-count formulas, bounds and short sources
+  interact.
+
+### Added
+
+- `polyptych validate` warns when a task 6 callout runs past 25 words.
+- `finalize_local_draft()` applies the CLI's task 7 post-processing (text
+  elements, `full_prompt`, negative prompts, character identity locks) to a
+  locally written draft. The `run-local-task` skill uses it.
+
+### Fixed
+
+- Keep callouts from task 4 through task 6. The allocation model had no
+  `callout` field, so the value was dropped on load. A callout given as a
+  plain string is accepted too.
+- Pass task 2's fiction scene beats into the task 4 and task 6 user prompts.
+  The templates referred to them, but the prompts did not contain them.
+- Strip one pair of quotation marks that wraps a whole quote or callout, so
+  it no longer renders as `""text""`.
+- A task 7 draft written as the template asks (sections only) no longer fails
+  validation with `full_prompt` missing.
+
 ## [0.4.0] - 2026-11-01
 
 ### Changed
