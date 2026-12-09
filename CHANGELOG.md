@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.4] - 2026-12-09
+
 ### Fixed
 
 - Infographic runs no longer fail in I2 when the design is portrait. The I2
