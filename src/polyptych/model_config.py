@@ -2,6 +2,7 @@
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
 
 import yaml
 
@@ -12,18 +13,46 @@ _CONFIG_DIRS: list[Path] = []
 
 
 def register_model_config_dir(directory: Path) -> None:
-    """Prefer an extension's model configs over the core's bundled defaults."""
+    """Layer an extension's model configs over the core's bundled defaults.
+
+    The extension's ``model_config.yaml`` and ``image_model_config.yaml`` are
+    merged over the core's key by key, so an extension lists only what it adds
+    or changes. A file the extension does not have changes nothing.
+    """
     directory = directory.resolve()
     if directory not in _CONFIG_DIRS:
         _CONFIG_DIRS.append(directory)
 
 
-def _config_path(filename: str) -> Path:
-    for directory in reversed(_CONFIG_DIRS):
-        candidate = directory / filename
-        if candidate.is_file():
-            return candidate
-    return data_path(filename)
+def _merge(base: dict[str, Any], layer: dict[str, Any]) -> dict[str, Any]:
+    """Return ``base`` with ``layer`` merged over it, descending into dicts."""
+    merged = dict(base)
+    for key, value in layer.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = _merge(merged[key], value)
+        else:
+            merged[key] = value
+    return merged
+
+
+def _read_yaml(path: Path) -> dict[str, Any]:
+    with open(path) as f:
+        return yaml.safe_load(f) or {}
+
+
+def _load_layered(filename: str) -> dict[str, Any] | None:
+    """Load the core's ``filename`` with each registered dir's copy merged over it.
+
+    Later registrations win. Returns None when no layer has the file.
+    """
+    paths = [data_path(filename), *(d / filename for d in _CONFIG_DIRS)]
+    layers = [_read_yaml(path) for path in paths if path.is_file()]
+    if not layers:
+        return None
+    merged: dict[str, Any] = {}
+    for layer in layers:
+        merged = _merge(merged, layer)
+    return merged
 
 
 @dataclass
@@ -39,7 +68,8 @@ class ModelConfig:
 def load_model_config(override: str | None = None) -> ModelConfig:
     """Load model_config.yaml from the packaged data dir (or repo root).
 
-    See :func:`polyptych._datafiles.data_root` for how the location is
+    Files in directories registered with :func:`register_model_config_dir` are
+    merged over it. See :func:`polyptych._datafiles.data_root` for how the location is
     resolved for wheel vs. editable installs.
 
     Args:
@@ -50,11 +80,11 @@ def load_model_config(override: str | None = None) -> ModelConfig:
     Returns:
         ModelConfig with providers and tasks populated.
     """
-    config_path = _config_path("model_config.yaml")
-    if not config_path.exists():
-        raise FileNotFoundError(f"model_config.yaml not found at {config_path}")
-    with open(config_path) as f:
-        raw = yaml.safe_load(f)
+    raw = _load_layered("model_config.yaml")
+    if raw is None:
+        raise FileNotFoundError(
+            f"model_config.yaml not found at {data_path('model_config.yaml')}"
+        )
 
     config = ModelConfig(
         providers=raw.get("providers", {}),
@@ -131,12 +161,9 @@ def load_image_model_config(override: str | None = None) -> ImageModelConfig:
     Returns:
         ImageModelConfig with providers populated.
     """
-    config_path = _config_path("image_model_config.yaml")
-    if not config_path.exists():
+    raw = _load_layered("image_model_config.yaml")
+    if raw is None:
         return ImageModelConfig()
-
-    with open(config_path) as f:
-        raw = yaml.safe_load(f) or {}
 
     config = ImageModelConfig(providers=raw.get("providers", {}))
 

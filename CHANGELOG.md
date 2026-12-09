@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- An extension's `model_config.yaml` and `image_model_config.yaml`
+  (`polyptych.ext.register_model_config_dir`) are merged over the core's key by
+  key instead of replacing them as whole files. An extension lists only the
+  tasks, budgets and model ids it adds or changes and inherits the rest,
+  including later changes to the core's defaults. A complete extension file
+  still works; its entries win.
+
 ## [0.4.1] - 2026-12-09
 
 ### Changed
