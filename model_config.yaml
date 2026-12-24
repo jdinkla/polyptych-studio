@@ -60,7 +60,8 @@ max_output_tokens:
 # between_tools; Astra, Grok 4.6/4.7, Opus 5.5 and Fable 5.1 use low effort
 # (reasoning cannot be disabled). A positive budget selects high
 # effort on these models, not an exact token allowance. Legacy Claude models
-# still use token budgets. Gemini/Vertex currently use provider thinking defaults.
+# still use token budgets. Gemini 3.8 Flash, Helium and Gemini 4 take thinking
+# level high or low; older Gemini models use the provider default.
 # Output limits include reasoning tokens on reasoning-capable providers.
 thinking_budget:
   default: 10240

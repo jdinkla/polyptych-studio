@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Gemini 4 models and `gemini-helium` now follow the task tier when selected as
+  text models: thinking level `high` for thinking tasks, `low` for fast ones.
+
 ## [0.4.4] - 2026-12-09
 
 ### Fixed

@@ -21,7 +21,16 @@ class Reply(BaseModel):
 @pytest.mark.parametrize("provider_type", [GeminiTextProvider, VertexTextProvider])
 @pytest.mark.parametrize("structured", [False, True])
 @pytest.mark.parametrize("tier", ["fast", "thinking"])
-@pytest.mark.parametrize("model", ["gemini-3.8-flash", "gemini-3.1-pro-preview"])
+@pytest.mark.parametrize(
+    "model",
+    [
+        "gemini-3.8-flash",
+        "gemini-helium",
+        "gemini-4-hydrogen",
+        "gemini-4-neon",
+        "gemini-3.1-pro-preview",
+    ],
+)
 def test_gemini_tier_requests(provider_type, structured, tier, model, monkeypatch):
     monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", "test-project")
     provider = provider_type(api_key="test-key")
@@ -49,7 +58,7 @@ def test_gemini_tier_requests(provider_type, structured, tier, model, monkeypatc
         result, _ = provider.generate_text("hello", model, thinking_budget=budget)
         assert result == '{"answer":"ok"}'
     config = client.models.generate_content.call_args.kwargs["config"]
-    if model == "gemini-3.8-flash":
+    if model != "gemini-3.1-pro-preview":
         assert config.thinking_config.thinking_level == (
             "HIGH" if tier == "thinking" else "LOW"
         )

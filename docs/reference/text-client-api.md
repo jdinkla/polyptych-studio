@@ -193,8 +193,10 @@ budget, GPT-5.6 Sol and Claude 5 disable thinking and Sonnet 5.5 sends `between_
 GPT-6.2 Sol, Astra, Grok 4.6/4.7, Opus 5.5, and Fable 5.1 use low effort because their
 reasoning cannot be turned off. Claude 5+ uses adaptive thinking,
 while legacy Claude overrides retain manual token budgets. Other model
-overrides retain provider reasoning defaults. Gemini/Vertex currently ignore
-this parameter and use provider defaults. Output caps include reasoning tokens.
+overrides retain provider reasoning defaults. On Gemini and Vertex, Gemini 3.8
+Flash, Gemini Helium and Gemini 4 get thinking level high with a budget and low
+without; older Gemini models ignore this parameter. Output caps include
+reasoning tokens.
 
 ## Usage Logging
 

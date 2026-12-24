@@ -23,9 +23,14 @@ from .base import (
 T = TypeVar("T", bound=BaseModel)
 
 
+# Models that take a thinking level instead of a token budget. Every one of
+# them supports LOW and HIGH; without a level Gemini 4 thinks at HIGH.
+_THINKING_LEVEL_MODELS = ("gemini-3.8-flash", "gemini-4", "gemini-helium")
+
+
 def _thinking_config(model: str, budget: int | None) -> types.ThinkingConfig | None:
-    """Route Gemini 3.8 tier intent without sending unsupported token budgets."""
-    if model == "gemini-3.8-flash" or model.startswith("gemini-3.8-flash-"):
+    """Map the tier to a thinking level: HIGH with a budget, LOW without."""
+    if any(model == m or model.startswith(f"{m}-") for m in _THINKING_LEVEL_MODELS):
         level = types.ThinkingLevel.HIGH if budget else types.ThinkingLevel.LOW
         return types.ThinkingConfig(thinking_level=level)
     return None
