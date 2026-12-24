@@ -255,22 +255,11 @@ before feeding PDF-converted sources into pipelines.
   update, check that it has not brought back instructions this file dropped.
 
 <!-- BACKLOG.MD GUIDELINES START -->
-<!-- backlog.md-instructions-version: 1.53.0 -->
-## Backlog.md Workflow
+<!-- backlog.md-instructions-version: 2.0.0 -->
+## Backlog.md
 
-This project uses Backlog.md for task and project management.
+This project uses Backlog.md for tasks (plans, acceptance criteria, Q&A), drafts, milestones, docs and project decisions.
 
-When a request involves committed work (planning, implementing, or tracking something that will be built, fixed, or changed), run `backlog instructions overview` once per conversation before acting. Questions, exploration, and obvious mechanical edits don't need it.
-
-Use the overview to decide whether to search, read, create, or update Backlog tasks.
-
-Before task lifecycle actions, read the matching detailed guide:
-- `backlog instructions task-creation` before creating or splitting tasks
-- `backlog instructions task-execution` before planning, changing status or assignee, adding a plan or implementation notes, or implementing task work
-- `backlog instructions task-finalization` before checking acceptance criteria, writing final summaries, or moving tasks to terminal statuses
-
-Use `backlog <command> --help` before running unfamiliar commands. Help shows options, fields, and examples.
-
-Do not edit Backlog task, draft, document, decision, or milestone markdown files directly. Use the `backlog` CLI so metadata, relationships, and history stay consistent.
-
+- `backlog agent-instructions` — Start here for Backlog work.
+- `backlog <command> --help` — Commands and options (record changes via CLI only).
 <!-- BACKLOG.MD GUIDELINES END -->
