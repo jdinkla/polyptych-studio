@@ -73,7 +73,7 @@ Reuses the complete task registry from `/run-local-task`. See that skill for the
    - Example: `sources/frankfurt-1985.md` + `infographic` → `generated/frankfurt-1985-infographic/`
 3. Verify the source file exists (read it)
 4. If `--style` provided, resolve the style file path:
-   - Bare name → glob `prompts/style-transfer/*/<name>.md` (presets live in category subdirectories like `anime/`, `editorial/`, `infographic/`, `noir/`, `period-art/`); for infographic prefer `prompts/style-transfer/infographic/<name>.md`. If zero or multiple matches, list the candidates and ask.
+   - Bare name → glob `prompts/style-transfer/*/<name>.md` (presets live in category subdirectories like `anime/`, `editorial/`, `gothic-horror/`, `infographic/`, `noir/`, `period-art/`, `sci-fi/`); for infographic prefer `prompts/style-transfer/infographic/<name>.md`. If zero or multiple matches, list the candidates and ask.
    - Full path → use as-is
 5. Create output directory: `mkdir -p $OUTPUT_DIR`
 6. Copy source file to output directory if not already there: `cp $SOURCE $OUTPUT_DIR/source.md`

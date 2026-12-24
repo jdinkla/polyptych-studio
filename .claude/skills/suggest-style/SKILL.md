@@ -42,11 +42,13 @@ The style-transfer tree is organized by category. Treat these categories as prio
 |----------|-------------------|-----------|
 | **anime/** | slide | Cel-shaded illustration; dramatic, character-driven |
 | **editorial/** | slide | Restrained typographic editorial illustration; analytical essays |
+| **gothic-horror/** | slide | Dread and decay; painterly, expressionist, folk and maritime gothic |
 | **infographic/** | infographic, slide | Data-forward; flat, isometric, dashboard, technical |
 | **noir/** | slide | Hard shadow, crime/espionage, mid-century |
 | **period-art/** | slide | Historical or culturally-rooted artistic idioms (deco, fresco, woodblock, icon) |
+| **sci-fi/** | slide | Near-future, technology-dense worlds |
 
-Always glob `prompts/style-transfer/*/*.md` to get the actual current catalog rather than relying on memory — the preset set is small and may change. If a name is genuinely ambiguous (e.g., you're not sure whether a preset is data-heavy or character-heavy), `Read` that one preset file to check before recommending it. Prefer skimming preset names and titles for the rank pass and reading 1–3 files at most for verification.
+Always glob `prompts/style-transfer/*/*.md` to get the actual current catalog rather than relying on memory — the preset set may change. If a name is genuinely ambiguous (e.g., you're not sure whether a preset is data-heavy or character-heavy), `Read` that one preset file to check before recommending it. Prefer skimming preset names and titles for the rank pass and reading 1–3 files at most for verification.
 
 ### Step 4: Score candidates
 

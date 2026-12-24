@@ -11,7 +11,7 @@ You are a visual art director and prompt engineer. Your task is to create a new 
 
 ## Context
 
-Style presets live under `prompts/style-transfer/<category>/<preset-name>.md` as pure Markdown (no YAML frontmatter) and are injected into image generation prompts. `polyptych deck|infographic --style` takes the file path; the pipeline skills and `pixbridge style-transfer --style` also accept the stem (e.g. `anime-dark` → `prompts/style-transfer/anime/anime-dark.md`). An image with the same stem next to the `.md` (`.png/.jpg/.jpeg/.webp`) is sent as a reference image by providers that support references. Categories present: `anime/`, `editorial/`, `infographic/`, `noir/`, `period-art/`.
+Style presets live under `prompts/style-transfer/<category>/<preset-name>.md` as pure Markdown (no YAML frontmatter) and are injected into image generation prompts. `polyptych deck|infographic --style` takes the file path; the pipeline skills and `pixbridge style-transfer --style` also accept the stem (e.g. `anime-dark` → `prompts/style-transfer/anime/anime-dark.md`). An image with the same stem next to the `.md` (`.png/.jpg/.jpeg/.webp`) is sent as a reference image by providers that support references. Categories present: `anime/`, `editorial/`, `gothic-horror/`, `infographic/`, `noir/`, `period-art/`, `sci-fi/`.
 
 ## Arguments
 
@@ -28,7 +28,7 @@ If arguments are missing, ask the user for:
    - Comprehensive: `prompts/style-transfer/editorial/scholarly-monograph.md` (~145 lines, follows the template below)
    - Lean: `prompts/style-transfer/anime/anime-dark.md` (~35 lines)
    - For an infographic style, calibrate against `prompts/style-transfer/infographic/semi-flat-vector.md` instead; the infographic presets use their own layout (Core Characteristics, then a Style Transfer Prompt with LIGHTING / STYLE / COLOR / FORBIDDEN)
-2. **Ask the user** whether they want a comprehensive or lean preset, if not obvious from the brief. Also decide the target category subdirectory (`anime/`, `editorial/`, `infographic/`, `noir/`, `period-art/`) — infographic styles go under `infographic/`, essay/slide styles under `editorial/`.
+2. **Ask the user** whether they want a comprehensive or lean preset, if not obvious from the brief. Also decide the target category subdirectory (`anime/`, `editorial/`, `gothic-horror/`, `infographic/`, `noir/`, `period-art/`, `sci-fi/`) — infographic styles go under `infographic/`, essay/slide styles under `editorial/`.
 3. **Generate the preset** following the template below.
 4. **Write it** to `prompts/style-transfer/<category>/$0.md`.
 5. **Verify** it loads: run `uv run pixbridge style-transfer --list-styles` and confirm the new preset appears.

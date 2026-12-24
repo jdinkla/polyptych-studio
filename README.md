@@ -77,8 +77,8 @@ uv run polyptych deck examples/scene.md -o generated/my-slides
 
 ### With style presets
 
-A few example visual-style presets ship under `prompts/style-transfer/`
-(`anime/`, `editorial/`, `infographic/`, `noir/`, `period-art/`). Point `--style`
+Visual-style presets ship under `prompts/style-transfer/` (`anime/`, `editorial/`,
+`gothic-horror/`, `infographic/`, `noir/`, `period-art/`, `sci-fi/`). Point `--style`
 at any preset markdown file, or author your own (see
 [Write Style Prompts](docs/how-to/write-style-prompts.md)):
 
@@ -141,7 +141,7 @@ src/
     tasks/                   # Task implementations (task_01..task_07, task_i0..task_i2)
 prompts/
   tasks/                     # Task prompt templates
-  style-transfer/            # Example visual style presets
+  style-transfer/            # Visual style presets
   providers/                 # Provider-specific best practices
 docs/                        # Documentation (tutorial, how-to, reference, explanation)
 model_config.yaml            # Per-task LLM model tier configuration

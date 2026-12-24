@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- 73 more visual style presets under `prompts/style-transfer/`, 79 in total, with
+  the new categories `gothic-horror/` and `sci-fi/`.
+
 ### Changed
 
 - Slide decks from non-fiction sources may end on a closing slide when the source

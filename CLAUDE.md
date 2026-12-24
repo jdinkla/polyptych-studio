@@ -19,7 +19,7 @@ src/
   polyptych/                 # Pipelines (slide tasks 1-7, infographic i0-i2)
 prompts/
   tasks/                     # Task prompt templates (task-01..task-07, task-i0..task-i2)
-  style-transfer/            # Example visual style presets (anime, editorial, infographic, noir, period-art)
+  style-transfer/            # Visual style presets (anime, editorial, gothic-horror, infographic, noir, period-art, sci-fi)
   providers/                 # Provider-specific best practices (gemini, openai, xai)
 model_config.yaml            # Per-task LLM model tier configuration
 image_model_config.yaml      # Per-provider image generation model configuration
