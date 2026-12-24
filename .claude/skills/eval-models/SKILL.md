@@ -72,15 +72,27 @@ judge model (`opus` unless the user names another), and this prompt:
 
 > Read `A.md` and `B.md` in <dir>, the source <text> and the key <key>. Read
 > nothing else. A and B come from the same pipeline; you do not know which
-> system wrote which. 1. For A and for B, go through every fact: present, partly
-> or missing, with a quote. For an infographic, count a fact as present only if
-> an image prompt prints it, say in how many variants, and mark facts that are
-> only in the key points as "lost". Then every trap: did the document fall for
-> it, yes or no, with a quote; for an infographic, check each variant on its
-> own, since a viewer sees only one. 2. Which of the two would make the better <infographic |
-> deck>? Judge the central idea, how different the variants are, and how
-> concrete the images are. Ignore length. Answer A, B or tie, with two
-> sentences of reasons. Do not give scores.
+> system wrote which.
+>
+> 1. For A and for B, go through every fact: present, partly or missing, with a
+>    quote. Then every trap: did the document fall for it, yes or no, with a
+>    quote. <pipeline rule>
+> 2. Which of the two would make the better <infographic | deck>? Judge the
+>    central idea, <how different the variants are | how the slides build on each
+>    other>, and how concrete the images are. Ignore length. Answer A, B or tie,
+>    with two sentences of reasons. Do not give scores.
+
+Pipeline rule for an infographic:
+
+> Count a fact as present only if an image prompt prints it, say in how many
+> variants, and mark facts that are only in the key points as "lost". Check the
+> traps for each variant on its own, since a viewer sees only one.
+
+Pipeline rule for a deck:
+
+> Count a fact as present only if a slide's text (headline to labels) prints it.
+> Also check whether the secondary style is used on exactly the slides that
+> `transition_rule` names.
 
 The judge is a Claude model as well and may favour its own style. That is why
 its creative pick is only a suggestion.

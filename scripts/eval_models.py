@@ -241,6 +241,15 @@ def render(run: Path) -> str:
             lines += ["", f"## Variant {variant['variant_number']}", ""]
             lines += [f"Idea: {variant['interpretation']}", "", variant["full_prompt"]]
     else:
+        style = load(run, "task5-design.yaml")["design_system"]["visual_style"]
+        lines += ["## Design", ""]
+        for field in ("primary", "secondary", "transition_rule", "forbidden"):
+            lines.append(f"- {field}: {style.get(field)}")
+        lines.append("")
+        prompts = {
+            p["slide_number"]: p["image_prompt"]
+            for p in load(run, "task7-prompts.yaml")["slide_prompts"]
+        }
         for slide in load(run, "task6-slides.yaml")["slides"]:
             content, image = slide["content"], slide["visual"]["image_spec"]
             lines += [f"## Slide {slide['number']} ({slide['role']})", ""]
@@ -250,7 +259,8 @@ def render(run: Path) -> str:
             for field in ("subject", "mood", "metaphor_visualized", "key_action"):
                 if image.get(field):
                     lines.append(f"- image {field}: {image[field]}")
-            lines.append("")
+            sections = prompts.get(slide["number"], {}).get("sections") or {}
+            lines += [f"- style in the image prompt: {sections.get('style')}", ""]
     return "\n".join(lines) + "\n"
 
 
