@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-26T13:56:14Z'
-updated_date: '2026-12-24T12:35:23Z'
+updated_date: '2026-12-24T12:41:50Z'
 field_updated_at:
   status: '2026-12-24T12:35:22.997Z'
-  content: '2026-12-24T12:35:23.411Z'
+  content: '2026-12-24T12:41:50.396Z'
 labels:
   - testing
   - prompts
@@ -25,6 +25,8 @@ workflow_history:
   - at: '2026-12-24T12:35:22Z'
     from: To Do
     status: In Progress
+  - at: '2026-12-24T12:41:50Z'
+    checked: {ac: [2, 4, 5, 7, 8]}
 ---
 
 ## Description
@@ -36,13 +38,13 @@ Template edits under prompts/tasks/ have no regression signal. Unit tests mock t
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
 - [ ] #1 A fixed fixture set covers both pipelines on a fiction source (examples/scene.md) and an essay source (examples/about-polyptych-studio.md)
-- [ ] #2 A checked-in rubric per pipeline lists criteria that can be judged from the task YAML and task 7 / i2 image prompts alone, without generating images
+- [x] #2 A checked-in rubric per pipeline lists criteria that can be judged from the task YAML and task 7 / i2 image prompts alone, without generating images
 - [ ] #3 The rubric includes the defects already found: slide count fits a short source, a resolution slide appears only when the source resolves, no character names that the source lacks, task 7 secondary style follows the task 5 transition_rule, and fiction callouts survive from task 4 to task 7
-- [ ] #4 Criteria that can be decided mechanically (schema validity, names absent from the source, callouts dropped between tasks) are checked by code; the rest are judged by an agent reviewer, and the report marks which is which
-- [ ] #5 One documented command or skill runs the check and writes a per-criterion pass/fail report with evidence (file and quoted text) under generated/, never into tracked paths
+- [x] #4 Criteria that can be decided mechanically (schema validity, names absent from the source, callouts dropped between tasks) are checked by code; the rest are judged by an agent reviewer, and the report marks which is which
+- [x] #5 One documented command or skill runs the check and writes a per-criterion pass/fail report with evidence (file and quoted text) under generated/, never into tracked paths
 - [ ] #6 A baseline run against current main is recorded in the task notes, and each failing criterion is either fixed or filed as its own task
-- [ ] #7 The Editing Prompt Templates section of CLAUDE.md points to this check as the way to verify a template change
-- [ ] #8 The eval runs in local mode only (Claude subagents author the YAML); it calls no external text provider and makes no image-generation calls
+- [x] #7 The Editing Prompt Templates section of CLAUDE.md points to this check as the way to verify a template change
+- [x] #8 The eval runs in local mode only (Claude subagents author the YAML); it calls no external text provider and makes no image-generation calls
 - [ ] #9 Two Claude models can be compared on the same text: outputs are blinded, judged in both orders, and the user makes the final creativity pick
 <!-- AC:END -->
 
@@ -60,4 +62,6 @@ Template edits under prompts/tasks/ have no regression signal. Unit tests mock t
 
 <!-- SECTION:NOTES:BEGIN -->
 Scope decided on 2026-12-24: the same eval covers prompt changes (model fixed) and model changes (prompts fixed). It runs in local mode only: Claude subagents write the task YAML and no external text provider is called. Infographic and slide only; other pipelines get a text and a key when they are ported or run.
+
+Eval built (skill eval-models, scripts/eval_models.py, evals/keys/). Verified on 2026-12-24 with the infographic on the ferry text, one run each: claude-opus-5-6 has 8 of 8 core facts in all three image prompts, claude-haiku-5-5 has 1 of 8, and the creative pick was opus in both orders. Open: AC1 uses montaigne-of-liars.md instead of about-polyptych-studio.md and has no slide run yet; AC3 lacks a check for the task 5 transition_rule; AC6 has no slide baseline; AC9 waits for the user's own pick.
 <!-- SECTION:NOTES:END -->
