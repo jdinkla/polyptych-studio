@@ -1,10 +1,15 @@
 ---
 id: TASK-15
-title: Add a prompt-quality regression check for the slide and infographic pipelines
-status: To Do
+title: >-
+  Add an eval for the text side of the slide and infographic pipelines (prompt
+  and model changes)
+status: In Progress
 assignee: []
 created_date: '2026-11-26T13:56:14Z'
-updated_date: '2026-11-26T13:56:20Z'
+updated_date: '2026-12-24T12:35:22Z'
+field_updated_at:
+  status: '2026-12-24T12:35:22.997Z'
+  content: '2026-12-24T12:35:22.997Z'
 labels:
   - testing
   - prompts
@@ -16,6 +21,10 @@ references:
 priority: medium
 type: feature
 ordinal: 15000
+workflow_history:
+  - at: '2026-12-24T12:35:22Z'
+    from: To Do
+    status: In Progress
 ---
 
 ## Description
@@ -35,3 +44,19 @@ Template edits under prompts/tasks/ have no regression signal. Unit tests mock t
 - [ ] #7 A baseline run against current main is recorded in the task notes, and each failing criterion is either fixed or filed as its own task
 - [ ] #8 The Editing Prompt Templates section of CLAUDE.md points to this check as the way to verify a template change
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+1. Texts in examples/: the-ferry-that-came-back.md (new, invented facts and figures), montaigne-of-liars.md, scene.md (exists)
+2. Answer key per text in evals/keys/ (facts, traps, absent names)
+3. scripts/eval_models.py: mechanical checks and blinded pairs for the judge
+4. Skill eval-models: generate with fixed-model subagents, check, judge blind, report under generated/eval/
+5. Verify with one strong and one weak Claude model on the ferry text
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Scope decided on 2026-12-24: the same eval covers prompt changes (model fixed) and model changes (prompts fixed). It runs in local mode only: Claude subagents write the task YAML and no external text provider is called. Infographic and slide only; other pipelines get a text and a key when they are ported or run.
+<!-- SECTION:NOTES:END -->
