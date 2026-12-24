@@ -1,13 +1,14 @@
 ---
 id: TASK-17
 title: Move the Gemini text defaults to Gemini 4
-status: In Progress
+status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-24T11:22:17Z'
-updated_date: '2026-12-24T12:01:10Z'
+updated_date: '2026-12-24T12:01:11Z'
 field_updated_at:
-  content: '2026-12-24T12:01:10.581Z'
+  content: '2026-12-24T12:01:11.005Z'
+  status: '2026-12-24T12:01:11.005Z'
 labels: []
 dependencies: []
 priority: high
@@ -20,6 +21,9 @@ workflow_history:
     checked: {ac: [1, 2, 3]}
   - at: '2026-12-24T12:01:10Z'
     checked: {ac: [4, 5]}
+  - at: '2026-12-24T12:01:11Z'
+    from: In Progress
+    status: Done
 ---
 
 ## Description
@@ -44,3 +48,9 @@ Compared on examples/about-polyptych-studio.md, one run each, text tasks only, a
 
 Correction: the garbled labels noted above came from the test setup. The prompts were written without a quality tier (dense text allowed) and then rendered at low. With --image-preset openai-low for the whole run, gemini-helium cut the in-image text from 69 strings / 202 words to 43 strings / about 83 words, and four images from two sources had no garbled labels. The existing tier rule in task-i2-prompts.md works; no prompt change made. The dense prompt rendered at openai-high had one garbled label and some invented slogans.
 <!-- SECTION:NOTES:END -->
+
+## Final Summary
+
+<!-- SECTION:FINAL_SUMMARY:BEGIN -->
+gemini-helium is the Gemini default for both tiers; Gemini 4 and Helium get thinking level high or low per tier. 738 tests, ruff and pyright pass. Both pipelines ran live: slide text tasks once, infographic three times, including five rendered images. Vertex keeps its models (untested there). Not released.
+<!-- SECTION:FINAL_SUMMARY:END -->
