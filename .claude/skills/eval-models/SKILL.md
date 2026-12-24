@@ -38,9 +38,11 @@ for all runs. Runs are independent, so start them in parallel.
 > Call no external model API and start no subagents. Read nothing under
 > `evals/`, `examples/` or `generated/` except your own run directory. Record
 > the model id that your environment states as the author. Write the content
-> yourself, not with a script. Write each file once and change it afterwards
-> only to fix a validation error. Report the model id and, per task, how many
-> times validation failed.
+> yourself, not with a script. Report the model id and, per task, how many
+> times validation failed and what you changed after the first valid version.
+
+The prompt neither asks for proofreading nor forbids it. Local runs leave that
+to the model too, so it is part of what is compared.
 
 Check `provenance.yaml` afterwards: it must name the intended model.
 
@@ -91,6 +93,7 @@ Resolve A and B with `<text>-<n>-mapping.yaml` and write
 - One table: per variant and text the failed checks, core facts present, detail
   facts present, facts lost between analysis and image prompt, and traps, each
   as the values of all runs (e.g. `8, 7, 8`).
+- Per variant, what the generators corrected after the first valid version.
 - The creative picks. A pick counts only if both orders agree, otherwise it is
   a tie.
 - The evidence for every trap and every missing core fact.
