@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-26T13:56:14Z'
-updated_date: '2026-12-24T12:35:22Z'
+updated_date: '2026-12-24T12:35:23Z'
 field_updated_at:
   status: '2026-12-24T12:35:22.997Z'
-  content: '2026-12-24T12:35:22.997Z'
+  content: '2026-12-24T12:35:23.411Z'
 labels:
   - testing
   - prompts
@@ -40,9 +40,10 @@ Template edits under prompts/tasks/ have no regression signal. Unit tests mock t
 - [ ] #3 The rubric includes the defects already found: slide count fits a short source, a resolution slide appears only when the source resolves, no character names that the source lacks, task 7 secondary style follows the task 5 transition_rule, and fiction callouts survive from task 4 to task 7
 - [ ] #4 Criteria that can be decided mechanically (schema validity, names absent from the source, callouts dropped between tasks) are checked by code; the rest are judged by an agent reviewer, and the report marks which is which
 - [ ] #5 One documented command or skill runs the check and writes a per-criterion pass/fail report with evidence (file and quoted text) under generated/, never into tracked paths
-- [ ] #6 The check runs in local mode (agent-authored YAML, zero API cost) and with at least one external text provider (gemini by default); it makes no image-generation calls
-- [ ] #7 A baseline run against current main is recorded in the task notes, and each failing criterion is either fixed or filed as its own task
-- [ ] #8 The Editing Prompt Templates section of CLAUDE.md points to this check as the way to verify a template change
+- [ ] #6 A baseline run against current main is recorded in the task notes, and each failing criterion is either fixed or filed as its own task
+- [ ] #7 The Editing Prompt Templates section of CLAUDE.md points to this check as the way to verify a template change
+- [ ] #8 The eval runs in local mode only (Claude subagents author the YAML); it calls no external text provider and makes no image-generation calls
+- [ ] #9 Two Claude models can be compared on the same text: outputs are blinded, judged in both orders, and the user makes the final creativity pick
 <!-- AC:END -->
 
 ## Implementation Plan
