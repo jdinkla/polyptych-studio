@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-26T13:56:14Z'
-updated_date: '2026-12-24T13:02:23Z'
+updated_date: '2026-12-24T13:07:38Z'
 field_updated_at:
   status: '2026-12-24T12:35:22.997Z'
-  content: '2026-12-24T13:02:23.193Z'
+  content: '2026-12-24T13:07:38.439Z'
 labels:
   - testing
   - prompts
@@ -68,4 +68,6 @@ Eval built (skill eval-models, scripts/eval_models.py, evals/keys/). Verified on
 Four models compared on 2026-12-24 (infographic, ferry text, one run each): claude-opus-5-6, claude-fable-5-2, claude-sonnet-5-6, claude-haiku-5-5, in this order. Opus and Fable are level on core facts (7-8 and 8 of 8); Opus wins the creative pick in both orders, but the judge is Opus. Sonnet 3-6 of 8, Haiku 0-1 of 8 with one misleading variant.
 
 Deck run on 2026-12-24 (montaigne-of-liars, one run each, all 10 of 10 mechanical checks): claude-opus-5-6 has 12 of 12 facts, claude-sonnet-5-6 11, claude-fable-5-2 9, claude-haiku-5-5 9 with one trap and two other errors. Creative picks, same in both orders: opus over sonnet, opus over fable, sonnet over haiku. The judge now checks the transition_rule; all four decks follow it. Open: AC1 and AC6 have no slide run on scene.md; AC3 has no check for a resolution slide on a source without a conclusion (opus and haiku added one, and task 3 is ambiguous for essays); AC9 waits for the user's own pick.
+
+Decision on 2026-12-24: a deck from a non-fiction source without a conclusion may add a closing slide built only from the source's own material; fiction ends where the source ends. Task 3 template and the montaigne-of-liars key (trap T6) say so. This settles the resolution-slide question under AC3 for essays; for fiction the scene.md key covers it (T1).
 <!-- SECTION:NOTES:END -->
