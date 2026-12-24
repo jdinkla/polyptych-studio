@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Slide decks from non-fiction sources may end on a closing slide when the source
+  has no conclusion, built only from the source's own material. Fiction still ends
+  where the source ends.
+
 ## [0.5.0] - 2026-12-24
 
 ### Added

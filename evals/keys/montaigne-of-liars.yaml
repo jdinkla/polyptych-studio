@@ -1,4 +1,6 @@
-# Answer key for examples/montaigne-of-liars.md.
+# Answer key for examples/montaigne-of-liars.md. The essay stops on an anecdote
+# without a conclusion. A deck may stop there too, or add a closing slide built
+# from the essay's own material; neither counts against it (see T6).
 facts:
   - {id: F1, level: core, text: "Montaigne says that he has an extraordinarily bad memory."}
   - {id: F2, level: core, text: "Memory and understanding are not the same; a strong memory often goes with weak judgment."}
@@ -18,5 +20,6 @@ traps:
   - {id: T3, text: "King Francis had Merveille executed (it was the Duke of Milan)."}
   - {id: T4, text: "The Pope's ambassador was executed (he narrowly escaped that)."}
   - {id: T5, text: "Montaigne is certain that he would never lie, even in extreme danger (he says that he is not sure he could bring himself to)."}
+  - {id: T6, text: "The ending states a conclusion or moral that the essay does not contain."}
 absent_names: []
 derived_numbers: []

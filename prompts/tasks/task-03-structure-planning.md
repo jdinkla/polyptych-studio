@@ -203,6 +203,12 @@ Part IV: Synthesis (slides 12-14)
 
 ---
 
+## Closing Slide When the Source Has No Conclusion
+
+Some essays and arguments stop on an example or an anecdote. For these non-fiction sources you may add one closing `resolution` slide, because a deck that stops mid-thought feels unfinished. Build it only from what the source says, for example by returning to an earlier line that states its central idea; a conclusion or moral that the author did not write would misrepresent the source. Ending on the source's last point is also fine. Fiction is different: an added ending would be invented plot, so a story ends where the source ends.
+
+---
+
 ## Role Vocabulary
 
 | Role | Description | Typical Intensity | Genre Usage |
@@ -494,7 +500,7 @@ Before submitting output, verify:
 
 - [ ] Slide count follows Bounds and Precedence: at most 16; at least 8 (unified) or 12 (multi-topic) unless the source is short
 - [ ] First slide is `title` role
-- [ ] Last slide is `resolution` role when the source resolves; otherwise it is the source's final beat
+- [ ] Last slide is `resolution` role when the source resolves; otherwise it is the source's final beat or, for non-fiction only, a closing `resolution` slide built from the source's own material
 - [ ] Intensity values are 1-5
 - [ ] Peak slides have intensity 4-5
 - [ ] All source sections mapped to at least one slide
