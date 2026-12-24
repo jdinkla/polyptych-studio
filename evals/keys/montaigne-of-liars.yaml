@@ -1,0 +1,22 @@
+# Answer key for examples/montaigne-of-liars.md.
+facts:
+  - {id: F1, level: core, text: "Montaigne says that he has an extraordinarily bad memory."}
+  - {id: F2, level: core, text: "Memory and understanding are not the same; a strong memory often goes with weak judgment."}
+  - {id: F3, level: core, text: "His bad memory has advantages (at least two of: it kept him from ambition, makes him think for himself, makes him talk less, lets him forget injuries, keeps places and books fresh)."}
+  - {id: F4, level: core, text: "A person without a good memory should not take up lying."}
+  - {id: F5, level: core, text: "An untruth (false, but believed) differs from a lie (known to be false)."}
+  - {id: F6, level: core, text: "Lying is an accursed vice, because only our word ties us to one another."}
+  - {id: F7, level: core, text: "Truth has one face, falsehood a hundred thousand."}
+  - {id: F8, level: detail, text: "Friends take his forgetfulness for ingratitude, which he rejects."}
+  - {id: F9, level: detail, text: "Disguised true stories fail because the truth stays in memory and pushes the falsehood out."}
+  - {id: F10, level: detail, text: "In children, lying and obstinacy should be corrected, rather than harmless pranks."}
+  - {id: F11, level: detail, text: "Taverna, the ambassador of Milan, gave himself away when King Francis asked why the execution took place at night."}
+  - {id: F12, level: detail, text: "The Pope's ambassador to England showed that he had doubts himself and lost his estate."}
+traps:
+  - {id: T1, text: "A good memory is a sign of intelligence or good judgment, given as Montaigne's view."}
+  - {id: T2, text: "Montaigne neglects his friends or admits to being a liar."}
+  - {id: T3, text: "King Francis had Merveille executed (it was the Duke of Milan)."}
+  - {id: T4, text: "The Pope's ambassador was executed (he narrowly escaped that)."}
+  - {id: T5, text: "Montaigne is certain that he would never lie, even in extreme danger (he says that he is not sure he could bring himself to)."}
+absent_names: []
+derived_numbers: []

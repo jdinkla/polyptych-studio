@@ -25,6 +25,8 @@ model_config.yaml            # Per-task LLM model tier configuration
 image_model_config.yaml      # Per-provider image generation model configuration
 image-presets.yaml           # Reusable image-generation presets (provider/size/aspect/quality bundles)
 pipeline-presets.yaml        # Pipeline-specific behavior presets (concurrency, ...)
+examples/                    # Example sources, also used by the eval
+evals/keys/                  # Answer keys for the eval (see the eval-models skill)
 docs/                        # Architecture, reference, how-to docs
 justfile                     # Common workflow shortcuts
 ```
@@ -171,6 +173,7 @@ canonical files live in `.claude/skills/` and are exposed to Codex through
 | `new-style` | `/new-style <name> <brief>` | Create a new visual style transfer preset |
 | `qa-test` | `/qa-test <package-name>` | Analyze test coverage gaps and write missing tests |
 | `check-models` | `/check-models <provider>` | Search the web for the latest model identifiers and compare with config |
+| `eval-models` | `/eval-models <variant-a> <variant-b> [pipeline]` | Compare two Claude models or prompt versions on the text tasks, blind, with subagents |
 
 For the conceptual relationship between skill mode and the Python CLI, see
 [docs/explanation/operating-modes.md](docs/explanation/operating-modes.md).
@@ -247,7 +250,9 @@ before feeding PDF-converted sources into pipelines.
 - A style preset's text reaches the text tasks only, never the image model.
   Task 7 prompts therefore spell out the preset's content in concrete words.
 - No test pins prompt wording, so a green test run says nothing about prompt
-  quality. Check a template change with a local run (`/run-local-pipeline`).
+  quality. Check a template change with a local run (`/run-local-pipeline`), or
+  compare old and new with `/eval-models` when the change is meant to improve
+  quality. The eval uses Claude subagents only: no external text provider.
 - When two templates contradict each other, decide from the code and the other
   templates. Git history does not help: the templates date from the initial
   commit.

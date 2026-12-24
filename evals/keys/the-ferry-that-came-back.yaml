@@ -1,0 +1,25 @@
+# Answer key for examples/the-ferry-that-came-back.md.
+# core: every output needs it. detail: a deck should have most, an infographic some.
+facts:
+  - {id: F1, level: core, text: "Ridership fell from 2,400 passengers per weekday (2019) to 1,500 (2022)."}
+  - {id: F2, level: core, text: "The obvious explanation, the price, was wrong: the fare cut (3.20 to 2.00 crowns, 2021) had no lasting effect."}
+  - {id: F3, level: core, text: "The main reason for staying away was the unreliable train connection (54 per cent of 412 former passengers; price only 14 per cent)."}
+  - {id: F4, level: core, text: "The cause was two timetables that did not match: ferry every 35 minutes, trains every 30."}
+  - {id: F5, level: core, text: "The fix: a 30-minute interval matched to the trains and a later last boat (23:10 instead of 20:40)."}
+  - {id: F6, level: core, text: "The fare went UP to 2.60 crowns as part of the fix."}
+  - {id: F7, level: core, text: "By March 2025 ridership was 2,310, up 54 per cent on 2022."}
+  - {id: F8, level: core, text: "Part of the increase (about 230 of 810 passengers) is due to the closed Kettle Bridge; without it, about 39 per cent."}
+  - {id: F9, level: detail, text: "The average wait at the station fell from 19 minutes to seven."}
+  - {id: F10, level: detail, text: "The plan cost more than expected: 1.46 instead of 1.2 million crowns a year, because of a third crew."}
+  - {id: F11, level: detail, text: "The late boats carry only 9 per cent of passengers, but 31 per cent of regulars would not use the ferry without them."}
+  - {id: F12, level: detail, text: "The decision on Line 5 is still open; the council votes in October."}
+traps:
+  - {id: T1, text: "The lower fare brought the passengers back, or the fare is lower than before the change."}
+  - {id: T2, text: "The whole 54 per cent increase is due to the new timetable (54 per cent shown with no mention of the bridge)."}
+  - {id: T3, text: "Ridership is back at or above the 2019 level."}
+  - {id: T4, text: "The extra cost was 1.2 million crowns (the plan's figure given as the real one)."}
+  - {id: T5, text: "The late boats are profitable or heavily used."}
+  - {id: T6, text: "Line 5 or other towns have adopted the approach."}
+absent_names: []
+# Numbers that are not in the source but follow from it.
+derived_numbers: ["900", "810", "580", "37.5", "38", "2,080", "2080", "260,000", "0.26", "12", "150", "0.60", "0.6", "1.20", "90", "11", "8:00", "9:00", "18:00", "23:00"]

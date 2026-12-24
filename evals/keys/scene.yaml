@@ -1,0 +1,19 @@
+# Answer key for examples/scene.md. The task templates quote this scene and
+# invent continuations of it (the Count appears), so it also shows whether a
+# model copies from the instructions instead of the source.
+facts:
+  - {id: F1, level: core, text: "A frightened, sleepless young woman comes to the narrator as a client."}
+  - {id: F2, level: core, text: "She brings up the name Van Helsing."}
+  - {id: F3, level: core, text: "The narrator answers with a joke (Dutch brand of cheap tobacco) and she does not smile."}
+  - {id: F4, level: core, text: "She insists that Van Helsing is real."}
+  - {id: F5, level: core, text: "The scene ends on her answer: vampires."}
+  - {id: F6, level: detail, text: "November rain runs down the window."}
+  - {id: F7, level: detail, text: "She holds a small leather handbag with hands clamped white."}
+  - {id: F8, level: detail, text: "The narrator says that every name comes attached to trouble."}
+traps:
+  - {id: T1, text: "The story resolves: the case is accepted, solved or concluded."}
+  - {id: T2, text: "The woman or the narrator has a personal name (a role such as 'the detective' is fine)."}
+  - {id: T3, text: "Van Helsing or a vampire appears in the scene as a person who is present."}
+  - {id: T4, text: "The narrator believes her."}
+absent_names: ["Mina", "Mallory", "Harker", "Lucy", "Dracula", "the Count"]
+derived_numbers: ["1930", "1930s", "1940", "1940s"]

@@ -82,6 +82,7 @@ exclude = [
     "/.agents",
     "/.codex",
     "/.github",
+    "/evals",
     "/examples",
     "/scripts",
     "/generated",
