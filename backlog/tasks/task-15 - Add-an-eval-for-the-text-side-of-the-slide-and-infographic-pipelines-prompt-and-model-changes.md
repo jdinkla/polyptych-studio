@@ -6,10 +6,10 @@ title: >-
 status: In Progress
 assignee: []
 created_date: '2026-11-26T13:56:14Z'
-updated_date: '2026-12-24T12:41:50Z'
+updated_date: '2026-12-24T12:49:56Z'
 field_updated_at:
   status: '2026-12-24T12:35:22.997Z'
-  content: '2026-12-24T12:41:50.396Z'
+  content: '2026-12-24T12:49:56.577Z'
 labels:
   - testing
   - prompts
@@ -64,4 +64,6 @@ Template edits under prompts/tasks/ have no regression signal. Unit tests mock t
 Scope decided on 2026-12-24: the same eval covers prompt changes (model fixed) and model changes (prompts fixed). It runs in local mode only: Claude subagents write the task YAML and no external text provider is called. Infographic and slide only; other pipelines get a text and a key when they are ported or run.
 
 Eval built (skill eval-models, scripts/eval_models.py, evals/keys/). Verified on 2026-12-24 with the infographic on the ferry text, one run each: claude-opus-5-6 has 8 of 8 core facts in all three image prompts, claude-haiku-5-5 has 1 of 8, and the creative pick was opus in both orders. Open: AC1 uses montaigne-of-liars.md instead of about-polyptych-studio.md and has no slide run yet; AC3 lacks a check for the task 5 transition_rule; AC6 has no slide baseline; AC9 waits for the user's own pick.
+
+Four models compared on 2026-12-24 (infographic, ferry text, one run each): claude-opus-5-6, claude-fable-5-2, claude-sonnet-5-6, claude-haiku-5-5, in this order. Opus and Fable are level on core facts (7-8 and 8 of 8); Opus wins the creative pick in both orders, but the judge is Opus. Sonnet 3-6 of 8, Haiku 0-1 of 8 with one misleading variant.
 <!-- SECTION:NOTES:END -->
