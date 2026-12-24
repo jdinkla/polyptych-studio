@@ -3,7 +3,10 @@ id: TASK-7
 title: Re-calibrate in-image text density per image model and quality tier
 status: To Do
 assignee: []
-created_date: '2026-10-05 16:19'
+created_date: '2026-10-05T16:19:00Z'
+updated_date: '2026-12-24T12:01:11Z'
+field_updated_at:
+  content: '2026-12-24T12:01:11.361Z'
 labels:
   - prompts
   - experiment
@@ -25,3 +28,9 @@ prompts/tasks/task-i2-prompts.md ('Calibrating Text Density to the Quality Tier'
 - [ ] #3 Update the calibration section with per-model guidance only where the data supports it, and note the sample size
 - [ ] #4 Results are saved under docs/explanation/ or the task notes
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+2026-12-24 data point, gpt-image-2.5-sunburst at 1536x1024: low with 24 to 43 strings rendered without garbled labels (4 images, 2 sources); low with 69 strings / about 200 words garbled several small labels (2 images); high with the same 69 strings garbled one (1 image).
+<!-- SECTION:NOTES:END -->
