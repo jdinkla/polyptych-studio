@@ -7,8 +7,8 @@
 # Which model to use for each tier, per LLM provider
 providers:
   gemini:
-    fast: gemini-3.8-flash
-    thinking: gemini-3.1-pro-preview
+    fast: gemini-helium
+    thinking: gemini-helium
   openai:
     fast: gpt-6.2-sol
     thinking: gpt-6.2-astra
@@ -19,6 +19,7 @@ providers:
     fast: claude-sonnet-5-5
     thinking: claude-opus-5-5
   vertex:
+    # Not moved to gemini-helium yet: untested on Vertex.
     # Short-term release: retires 45 days after its successor on Vertex.
     fast: gemini-3.8-flash
     thinking: gemini-3.1-pro-preview

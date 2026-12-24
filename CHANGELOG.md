@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Gemini 4 models and `gemini-helium` now follow the task tier when selected as
   text models: thinking level `high` for thinking tasks, `low` for fast ones.
 
+### Changed
+
+- The default Gemini text model is now `gemini-helium` for both tiers, replacing
+  `gemini-3.8-flash` (fast) and `gemini-3.1-pro-preview` (thinking). Vertex keeps
+  its models.
+
 ## [0.4.4] - 2026-12-09
 
 ### Fixed

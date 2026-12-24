@@ -98,7 +98,10 @@ def test_unhandled_providers_keep_default_reasoning(sample_config, provider):
 
 def test_current_default_models():
     config = load_model_config()
-    assert config.providers["gemini"]["fast"] == "gemini-3.8-flash"
+    assert config.providers["gemini"] == {
+        "fast": "gemini-helium",
+        "thinking": "gemini-helium",
+    }
     assert config.providers["vertex"]["fast"] == "gemini-3.8-flash"
     assert config.providers["openai"] == {
         "fast": "gpt-6.2-sol",
