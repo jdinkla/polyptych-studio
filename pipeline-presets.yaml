@@ -1,6 +1,6 @@
 # Pipeline-behavior presets, scoped per pipeline.
 #
-# Each entry is namespaced under a pipeline name (slide, infographic) because
+# Each entry is namespaced under a pipeline name (slide, infographic, comic) because
 # different pipelines accept different flags.
 #
 # Usage:
@@ -18,3 +18,9 @@ slide:
 
 infographic:
   critique:    { critique: true }   # one round (the documented default); add critique-rounds: N here for more
+
+comic:
+  fast:        { concurrency: 4 }
+  draft:       { skip-refs: true, skip-critique: true, concurrency: 4 }
+  no-refs:     { skip-refs: true }
+  refs-only:   { to: refs }

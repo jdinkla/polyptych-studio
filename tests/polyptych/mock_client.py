@@ -187,3 +187,9 @@ class MockImageClient:
             b"\x00\x00\x00IEND\xaeB`\x82"
         )
         return path
+
+    def generate_image_with_references(
+        self, prompt, reference_images: list[Path], output_dir: Path, **kwargs
+    ) -> Path:
+        del reference_images
+        return self.generate_image(prompt, output_dir, **kwargs)

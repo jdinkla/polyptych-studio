@@ -161,6 +161,66 @@ class InfographicRunConfig(PipelineRunConfig, _CritiqueOptions):
         }
 
 
+def _csv_list(value: str | None) -> list[str] | None:
+    """Split a comma-separated flag value; None when nothing was named."""
+    names = [part.strip() for part in (value or "").split(",") if part.strip()]
+    return names or None
+
+
+@dataclass(frozen=True, kw_only=True)
+class ComicRunConfig(PipelineRunConfig, _CritiqueOptions):
+    aspect_ratio: str = "3:4"
+    from_step: str = "a0"
+    force: bool = False
+    # Overrides K0's estimate of how many beats the story gets.
+    target_beats: int | None = None
+    skip_refs: bool = False
+    ref_characters: list[str] | None = None
+    ref_locations: list[str] | None = None
+    ref_props: list[str] | None = None
+    # Output dir of an earlier run whose reference sheets are copied and reused.
+    refs_from: str | None = None
+    # Lets the critique re-run k1, k2 and k3 to add missing story content. Off by
+    # default because it changes the structure of the comic.
+    critique_recover_coverage: bool = False
+    # Sheets, and later pages, rendered at the same time.
+    concurrency: int = 1
+
+    @classmethod
+    def from_namespace(
+        cls, args: argparse.Namespace, *, from_step: str
+    ) -> ComicRunConfig:
+        return cls(
+            **_common_image_kwargs(args, "comic"),
+            skip_images=args.skip_images,
+            from_step=from_step,
+            to_step=args.end,
+            force=args.force,
+            target_beats=args.target_beats,
+            skip_refs=args.skip_refs,
+            ref_characters=_csv_list(args.ref_characters),
+            ref_locations=_csv_list(args.ref_locations),
+            ref_props=_csv_list(args.ref_props),
+            refs_from=args.refs_from,
+            skip_critique=args.skip_critique,
+            critique_rounds=args.critique_rounds,
+            critique_recover_coverage=args.critique_recover_coverage,
+            concurrency=args.concurrency,
+        )
+
+    def _manifest_extras(self) -> dict[str, Any]:
+        return {
+            "from_step": self.from_step,
+            "to_step": self.to_step,
+            "target_beats": self.target_beats,
+            "skip_refs": self.skip_refs,
+            "refs_from": self.refs_from,
+            "critique_rounds": self.critique_rounds if not self.skip_critique else 0,
+            "critique_recover_coverage": self.critique_recover_coverage,
+            "concurrency": self.concurrency,
+        }
+
+
 @dataclass(frozen=True, kw_only=True)
 class SlideRunConfig(PipelineRunConfig, _ConcurrencyOptions):
     """Config for the original slide pipeline (``run_from``).

@@ -53,7 +53,7 @@ def test_get_options(client) -> None:
     ):
         assert key in body
     names = {p["name"] for p in body["pipelines"]}
-    assert names == {"slide", "infographic"}
+    assert names == {"slide", "infographic", "comic"}
 
 
 def test_healthz(client) -> None:

@@ -15,6 +15,10 @@ from polyptych.prompt_loader import (
 )
 from polyptych.pipeline_config import (
     ALL_STEPS,
+    COMIC_MODELS,
+    COMIC_OUTPUT_FILES,
+    COMIC_STEP_DEPENDENCIES,
+    COMIC_STEPS,
     INFOGRAPHIC_MODELS,
     INFOGRAPHIC_OUTPUT_FILES,
     INFOGRAPHIC_STEP_DEPENDENCIES,
@@ -49,7 +53,7 @@ class TestRegistryShape:
         assert slide == [f"task{n}" for n in range(1, 8)]
 
     def test_each_pipeline_has_at_least_one_task(self):
-        for pipeline in ("slide", "infographic"):
+        for pipeline in ("slide", "infographic", "comic"):
             assert tasks_for_pipeline(pipeline)
 
 
@@ -156,6 +160,7 @@ class TestRegistryFieldsMatchPipelineConfig:
             INFOGRAPHIC_MODELS,
             INFOGRAPHIC_STEP_DEPENDENCIES,
         ),
+        (COMIC_STEPS, COMIC_OUTPUT_FILES, COMIC_MODELS, COMIC_STEP_DEPENDENCIES),
     ]
 
     def test_output_filename_matches_pipeline_config(self):
@@ -197,6 +202,7 @@ class TestRegistryFieldsMatchPipelineConfig:
         owning_steps = {
             "slide": ALL_STEPS,
             "infographic": INFOGRAPHIC_STEPS,
+            "comic": COMIC_STEPS,
         }
         for spec in TASKS.values():
             if spec.step_order is None:
@@ -227,7 +233,7 @@ class TestRegistryFieldsMatchPipelineConfig:
     def test_every_tracked_step_with_output_is_registered_or_boundary(self):
         # Sanity: every key in *_OUTPUT_FILES must either be in the registry
         # with an output_filename, or be a known boundary.
-        boundary_outputs: set[str] = set()
+        boundary_outputs = {"refs"}
         for _steps, output_files, _models, _deps in self.PIPELINE_CONSTANTS:
             for step in output_files:
                 if step in boundary_outputs:

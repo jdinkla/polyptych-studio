@@ -1,7 +1,7 @@
-"""Pydantic models for the slide and infographic pipelines.
+"""Pydantic models for the slide, infographic and comic pipelines.
 
-Models are grouped by pipeline in submodules (slide, infographic). This
-package re-exports every public class so existing imports
+Models are grouped by pipeline in submodules (slide, infographic, comic,
+and cast for the characters and locations of a story). This package re-exports every public class so existing imports
 (``from polyptych.models import Task1Output``) continue to work.
 """
 
@@ -88,6 +88,38 @@ from .infographic import (
     TaskI2Critique,
 )
 
+from .cast import (
+    CharacterAppearance,
+    AppearancePhase,
+    Character,
+    LocationAppearance,
+    LocationAppearancePhase,
+    Prop,
+    Location,
+    TaskA0Output,
+    ReferenceImage,
+    TaskRefsOutput,
+)
+
+from .comic import (
+    ComicKeySequence,
+    TaskK0Output,
+    ComicDialogue,
+    ComicBeat,
+    TaskK1Output,
+    ComicPanel,
+    ComicPage,
+    TaskK2Output,
+    ComicBalloon,
+    ComicSFX,
+    ComicPanelScript,
+    TaskK3Output,
+    ComicReaderItem,
+    ComicReaderReport,
+    ComicCritiqueFinding,
+    TaskKcCritique,
+)
+
 
 __all__ = [
     # Slide
@@ -162,4 +194,32 @@ __all__ = [
     "TaskI2Output",
     "I2PromptIssue",
     "TaskI2Critique",
+    # Cast and reference sheets
+    "CharacterAppearance",
+    "AppearancePhase",
+    "Character",
+    "LocationAppearance",
+    "LocationAppearancePhase",
+    "Prop",
+    "Location",
+    "TaskA0Output",
+    "ReferenceImage",
+    "TaskRefsOutput",
+    # Comic
+    "ComicKeySequence",
+    "TaskK0Output",
+    "ComicDialogue",
+    "ComicBeat",
+    "TaskK1Output",
+    "ComicPanel",
+    "ComicPage",
+    "TaskK2Output",
+    "ComicBalloon",
+    "ComicSFX",
+    "ComicPanelScript",
+    "TaskK3Output",
+    "ComicReaderItem",
+    "ComicReaderReport",
+    "ComicCritiqueFinding",
+    "TaskKcCritique",
 ]

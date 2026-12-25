@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Literal
+from typing import Any, Callable, Literal
 
 import yaml
 from pydantic import BaseModel
@@ -26,8 +26,13 @@ from .models import (
     Task4Output,
     Task6Output,
     Task7Output,
+    TaskA0Output,
+    TaskK0Output,
+    TaskK1Output,
+    TaskK2Output,
+    TaskK3Output,
 )
-from .pipeline_config import TASK_OUTPUT_FILES
+from .pipeline_config import COMIC_MODELS, COMIC_OUTPUT_FILES, TASK_OUTPUT_FILES
 from .text_utils import parse_paragraphs
 
 # Soft content rules, from the task prompts: headlines max 8 words (task-04
@@ -55,14 +60,17 @@ class Finding:
 
 
 def _load_valid(
-    output_dir: Path, task_name: str, model: type[BaseModel]
+    output_dir: Path,
+    task_name: str,
+    model: type[BaseModel],
+    output_files: dict[str, str] = TASK_OUTPUT_FILES,
 ) -> BaseModel | None:
     """Load a task output if its file exists and passes schema validation.
 
     Schema failures are reported by the per-task validation pass; cross-task
     checks simply skip files they cannot parse.
     """
-    path = output_dir / TASK_OUTPUT_FILES[task_name]
+    path = output_dir / output_files[task_name]
     if not path.exists():
         return None
     try:
@@ -323,10 +331,192 @@ def cross_validate_slide(output_dir: Path) -> list[Finding]:
     return findings
 
 
-# Per-pipeline cross-task validators. The slide pipeline is the priority
-# (task1–task7 chain); other pipelines can register here as checks are added.
+# Lettering and layout limits, from the k2 and k3 task prompts.
+MAX_BALLOON_WORDS = 18
+MAX_BALLOONS_PER_PANEL = 3
+MAX_PANELS_PER_PAGE = 9
+
+
+def lint_comic_script(k2_output: TaskK2Output, k3_output: TaskK3Output) -> list[str]:
+    """Pages and panels that exceed the limits the k2 and k3 prompts set."""
+    warnings: list[str] = []
+    for page in k2_output.pages:
+        if len(page.panels) > MAX_PANELS_PER_PAGE:
+            warnings.append(
+                f"page {page.page_number} has {len(page.panels)} panels "
+                f"(limit {MAX_PANELS_PER_PAGE})"
+            )
+    for panel in k3_output.panels:
+        where = f"page {panel.page_number} panel {panel.panel_number}"
+        if len(panel.balloons) > MAX_BALLOONS_PER_PANEL:
+            warnings.append(
+                f"{where} has {len(panel.balloons)} balloons "
+                f"(limit {MAX_BALLOONS_PER_PANEL})"
+            )
+        for balloon in panel.balloons:
+            words = len(balloon.text.split())
+            if words > MAX_BALLOON_WORDS:
+                warnings.append(
+                    f"{where} balloon {balloon.reading_order} has {words} words "
+                    f"(limit {MAX_BALLOON_WORDS})"
+                )
+    return warnings
+
+
+def comic_findings(
+    *,
+    a0: TaskA0Output | None = None,
+    k0: TaskK0Output | None = None,
+    k1: TaskK1Output | None = None,
+    k2: TaskK2Output | None = None,
+    k3: TaskK3Output | None = None,
+    max_paragraph: int | None = None,
+) -> list[Finding]:
+    """Check the comic's task outputs against each other.
+
+    Broken references are errors. Names that A0 does not know are warnings: the
+    page still renders, but without a reference sheet for that subject.
+    """
+    findings: list[Finding] = []
+
+    def error(check: str, message: str) -> None:
+        findings.append(Finding("error", check, message))
+
+    def warn(check: str, message: str) -> None:
+        findings.append(Finding("warning", check, message))
+
+    if k1 is not None:
+        file = COMIC_OUTPUT_FILES["k1"]
+        numbers = [b.beat_number for b in k1.beats]
+        if numbers != list(range(1, len(numbers) + 1)):
+            error(
+                "beat_numbering", f"{file}: beats are not numbered 1 to {len(numbers)}"
+            )
+        if k1.total_beats != len(numbers):
+            error(
+                "beat_count",
+                f"{file}: total_beats is {k1.total_beats}, but {len(numbers)} are listed",
+            )
+        if max_paragraph is not None:
+            _check_paragraph_refs(
+                [
+                    (f"beat {b.beat_number}", ref)
+                    for b in k1.beats
+                    for ref in b.paragraph_refs
+                ],
+                max_paragraph,
+                file,
+                findings,
+            )
+        if k0 is not None:
+            for beat in k1.beats:
+                if beat.sequence_ref > len(k0.key_sequences):
+                    error(
+                        "unknown_sequence",
+                        f"{file}: beat {beat.beat_number} has sequence_ref "
+                        f"{beat.sequence_ref}, but k0 lists "
+                        f"{len(k0.key_sequences)} sequences",
+                    )
+            covered = {b.sequence_ref for b in k1.beats}
+            for i, sequence in enumerate(k0.key_sequences, start=1):
+                if i not in covered:
+                    warn(
+                        "sequence_without_beat",
+                        f"{file}: no beat covers sequence {i} ({sequence.sequence})",
+                    )
+
+    if k2 is not None:
+        file = COMIC_OUTPUT_FILES["k2"]
+        for page in k2.pages:
+            if page.panel_count != len(page.panels):
+                error(
+                    "panel_count",
+                    f"{file}: page {page.page_number} has panel_count "
+                    f"{page.panel_count}, but {len(page.panels)} panels are listed",
+                )
+        if k1 is not None:
+            beats = {b.beat_number for b in k1.beats}
+            used = {panel.beat_ref for page in k2.pages for panel in page.panels}
+            for ref in sorted(used - beats):
+                error("unknown_beat", f"{file}: beat_ref {ref} does not exist in k1")
+            for ref in sorted(beats - used):
+                warn("beat_without_panel", f"{file}: no panel shows beat {ref}")
+
+    if k2 is not None and k3 is not None:
+        file = COMIC_OUTPUT_FILES["k3"]
+        planned = {
+            (page.page_number, panel.panel_number): panel.beat_ref
+            for page in k2.pages
+            for panel in page.panels
+        }
+        scripted = {(p.page_number, p.panel_number): p.beat_ref for p in k3.panels}
+        for page_no, panel_no in sorted(planned.keys() - scripted.keys()):
+            error(
+                "panel_without_script",
+                f"{file}: page {page_no} panel {panel_no} is planned in k2 but has "
+                "no script",
+            )
+        for page_no, panel_no in sorted(scripted.keys() - planned.keys()):
+            error(
+                "unplanned_panel",
+                f"{file}: page {page_no} panel {panel_no} is not planned in k2 and "
+                "will not be drawn",
+            )
+        for key in sorted(planned.keys() & scripted.keys()):
+            if planned[key] != scripted[key]:
+                warn(
+                    "beat_mismatch",
+                    f"{file}: page {key[0]} panel {key[1]} shows beat "
+                    f"{scripted[key]}, but k2 plans beat {planned[key]}",
+                )
+        for message in lint_comic_script(k2, k3):
+            warn("script_limits", f"{file}: {message}")
+
+    if a0 is not None and k3 is not None:
+        file = COMIC_OUTPUT_FILES["k3"]
+        unknown: dict[tuple[str, str], list[str]] = {}
+        cast = {c.name for c in a0.characters}
+        places = {loc.name for loc in a0.locations}
+        props = {p.name for p in a0.props}
+        for panel in k3.panels:
+            where = f"{panel.page_number}.{panel.panel_number}"
+            for name in panel.characters:
+                if name not in cast:
+                    unknown.setdefault(("character", name), []).append(where)
+            for name in panel.props:
+                if name not in props:
+                    unknown.setdefault(("prop", name), []).append(where)
+            if panel.location and panel.location not in places:
+                unknown.setdefault(("location", panel.location), []).append(where)
+        for (kind, name), panels in unknown.items():
+            warn(
+                f"unknown_{kind}",
+                f"{file}: {kind} {name!r} is not in a0, so its panels get no "
+                f"reference sheet (page.panel: {', '.join(panels)})",
+            )
+
+    return findings
+
+
+def cross_validate_comic(output_dir: Path) -> list[Finding]:
+    """Cross-task checks for the comic pipeline (a0, k0 to k3)."""
+    outputs: dict[str, Any] = {
+        task: _load_valid(output_dir, task, COMIC_MODELS[task], COMIC_OUTPUT_FILES)
+        for task in ("a0", "k0", "k1", "k2", "k3")
+    }
+    source = output_dir / "source.md"
+    max_paragraph = (
+        max(parse_paragraphs(source.read_text()), default=0)
+        if source.exists()
+        else None
+    )
+    return comic_findings(**outputs, max_paragraph=max_paragraph)
+
+
+# Per-pipeline cross-task validators.
 CROSS_VALIDATORS: dict[str, Callable[[Path], list[Finding]]] = {
     "slide": cross_validate_slide,
+    "comic": cross_validate_comic,
 }
 
 

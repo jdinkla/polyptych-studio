@@ -3,7 +3,7 @@
 Pipeline-type step lists, output-file maps, model-class maps, dependency
 graphs, and a couple of pure helpers (resume detection, per-step logging).
 
-This module holds no class methods; the slide and infographic mixins each
+This module holds no class methods; the per-pipeline mixins each
 import what they need from here.
 """
 
@@ -15,6 +15,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel
 
+from .models import TaskRefsOutput
+from .ref_utils import REFS_FILENAME
 from .task_registry import TASKS
 
 
@@ -104,6 +106,67 @@ INFOGRAPHIC_STEP_DEPENDENCIES: dict[str, list[str]] = _build_step_deps(
     INFOGRAPHIC_STEPS,
     _INFOGRAPHIC_BOUNDARY_DEPS,
 )
+
+
+# =============================================================================
+# Comic Pipeline Steps
+# =============================================================================
+
+COMIC_STEPS = ["a0", "k0", "refs", "k1", "k2", "k3", "kc", "prompts", "images"]
+ComicStepName = Literal["a0", "k0", "refs", "k1", "k2", "k3", "kc", "prompts", "images"]
+
+# refs renders images and has a manifest but no prompt file; the page prompts
+# are assembled in code, so prompts and images are untracked.
+_COMIC_BOUNDARY_OUTPUT: dict[str, tuple[str, type[BaseModel]]] = {
+    "refs": (REFS_FILENAME, TaskRefsOutput)
+}
+_COMIC_BOUNDARY_DEPS: dict[str, list[str]] = {
+    "refs": ["a0"],
+    "prompts": ["a0", "k1", "k2", "k3"],
+    "images": ["a0", "k1", "k2", "k3"],
+}
+
+COMIC_OUTPUT_FILES = _build_output_files(COMIC_STEPS, _COMIC_BOUNDARY_OUTPUT)
+COMIC_MODELS = _build_models(COMIC_STEPS, _COMIC_BOUNDARY_OUTPUT)
+COMIC_STEP_DEPENDENCIES: dict[str, list[str]] = _build_step_deps(
+    COMIC_STEPS,
+    _COMIC_BOUNDARY_DEPS,
+)
+
+# What ``--force`` regenerates along with a step. The comic has two branches off
+# a0 that meet only at the page:
+#
+#     a0 ─┬─ k0 ─ k1 ─ k2 ─ k3 ─ kc ─ prompts ─ images
+#         └─ refs
+#
+# refs has no successor on purpose: new sheets do not invalidate the script, and
+# existing pages are redrawn only on request (``--from images --force``).
+_COMIC_FORCE_EDGES: dict[str, list[str]] = {
+    "a0": ["k0", "refs"],
+    "k0": ["k1"],
+    "refs": [],
+    "k1": ["k2"],
+    "k2": ["k3"],
+    "k3": ["kc"],
+    "kc": ["prompts"],
+    "prompts": ["images"],
+    "images": [],
+}
+
+
+def comic_force_targets(from_step: str) -> frozenset[str]:
+    """Steps ``--force`` regenerates when the run starts at ``from_step``.
+
+    That is ``from_step`` and everything that depends on it, not every later step.
+    """
+    targets: set[str] = set()
+    stack = [from_step]
+    while stack:
+        step = stack.pop()
+        if step not in targets:
+            targets.add(step)
+            stack.extend(_COMIC_FORCE_EDGES[step])
+    return frozenset(targets)
 
 
 # =============================================================================

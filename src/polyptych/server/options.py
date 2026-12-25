@@ -68,6 +68,14 @@ PIPELINES: list[dict[str, Any]] = [
         "supports_variants": True,
         "description": "Essay → data-dense explanatory infographics.",
     },
+    {
+        "name": "comic",
+        "subcommand": "comic",
+        "label": "Comic",
+        "default_provider": "gemini",
+        "supports_variants": False,
+        "description": "Story → finished comic-book pages with panels and lettering.",
+    },
 ]
 
 PROVIDERS = ["gemini", "openai", "xai", "vertex"]

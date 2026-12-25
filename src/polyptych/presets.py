@@ -94,6 +94,17 @@ _PIPELINE_PRESET_KEYS: dict[str, frozenset[str]] = {
             "to",
         }
     ),
+    "comic": frozenset(
+        {
+            "skip-refs",
+            "skip-critique",
+            "critique-rounds",
+            "skip-images",
+            "concurrency",
+            "from",
+            "to",
+        }
+    ),
 }
 
 
@@ -107,6 +118,7 @@ _PIPELINE_PRESET_KEYS: dict[str, frozenset[str]] = {
 _IMAGE_FINAL_DEFAULTS: dict[str, dict[str, Any]] = {
     "slide": {"provider": "gemini", "aspect_ratio": "16:9"},
     "infographic": {"provider": "gemini", "aspect_ratio": "16:9"},
+    "comic": {"provider": "gemini", "aspect_ratio": "3:4"},
 }
 
 
@@ -125,6 +137,12 @@ _PIPELINE_FINAL_DEFAULTS: dict[str, dict[str, Any]] = {
         "end": "images",
         "variants": 3,
         "critique_rounds": 1,
+    },
+    "comic": {
+        "start": "auto",
+        "end": "images",
+        "critique_rounds": 2,
+        "concurrency": 1,
     },
 }
 
@@ -288,7 +306,7 @@ def apply_presets(
 
     Args:
         args: Parsed argparse namespace.
-        pipeline: Internal pipeline name (slide, infographic).
+        pipeline: Internal pipeline name (slide, infographic, comic).
         image_preset: Name of an entry in ``image-presets.yaml``, or None.
         pipeline_preset: Name of an entry in
             ``pipeline-presets.yaml[pipeline]``, or None.

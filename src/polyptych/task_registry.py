@@ -23,14 +23,21 @@ from .models import (
     Task5Output,
     Task6Output,
     Task7Output,
+    TaskA0Output,
     TaskI0Output,
     TaskI1Output,
     TaskI2Output,
+    TaskK0Output,
+    TaskK1Output,
+    TaskK2Output,
+    TaskK3Output,
+    TaskKcCritique,
 )
 
 Pipeline = Literal[
     "slide",
     "infographic",
+    "comic",
 ]
 
 
@@ -194,6 +201,68 @@ _TASK_LIST: list[TaskSpec] = [
     ),
     _spec("i2_critique", "infographic", "task-i2-critique.md"),
     _spec("i2_refine", "infographic", "task-i2-refine.md"),
+    # Comic pipeline. The orders skip 3: refs, the third step, renders images and
+    # has no prompt file.
+    _spec(
+        "a0",
+        "comic",
+        "task-a0-characters.md",
+        model=TaskA0Output,
+        out="task-a0-characters.yaml",
+        order=1,
+        deps=(),
+    ),
+    _spec(
+        "k0",
+        "comic",
+        "task-k0-beat-count.md",
+        model=TaskK0Output,
+        out="task-k0-count.yaml",
+        order=2,
+        deps=("a0",),
+    ),
+    _spec(
+        "k1",
+        "comic",
+        "task-k1-beats.md",
+        model=TaskK1Output,
+        out="task-k1-beats.yaml",
+        order=4,
+        deps=("a0",),
+    ),
+    _spec(
+        "k2",
+        "comic",
+        "task-k2-pages.md",
+        model=TaskK2Output,
+        out="task-k2-pages.yaml",
+        order=5,
+        deps=("k1",),
+    ),
+    _spec(
+        "k3",
+        "comic",
+        "task-k3-panels.md",
+        model=TaskK3Output,
+        out="task-k3-panels.yaml",
+        order=6,
+        deps=("a0", "k1", "k2"),
+    ),
+    # kc is one step made of several calls: kc_read, kc_review and kc_refine are
+    # those calls, kc_coverage is a text block added to k1 when it is run again.
+    _spec(
+        "kc",
+        "comic",
+        "task-kc-review.md",
+        model=TaskKcCritique,
+        out="task-kc-critique.yaml",
+        order=7,
+        deps=("a0", "k1", "k2", "k3"),
+    ),
+    _spec("kc_read", "comic", "task-kc-read.md"),
+    _spec("kc_review", "comic", "task-kc-review.md"),
+    _spec("kc_refine", "comic", "task-kc-refine-k3.md"),
+    _spec("kc_coverage", "comic", "task-kc-coverage-guidance.md"),
 ]
 
 

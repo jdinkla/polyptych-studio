@@ -129,6 +129,7 @@ def _pipeline_prompt_map(pipeline: Pipeline) -> dict[str, str]:
 
 
 INFOGRAPHIC_TASK_PROMPTS: dict[str, str] = _pipeline_prompt_map("infographic")
+COMIC_TASK_PROMPTS: dict[str, str] = _pipeline_prompt_map("comic")
 
 
 def _load_by_pipeline(pipeline: Pipeline, task_name: str) -> str:
@@ -144,6 +145,11 @@ def _load_by_pipeline(pipeline: Pipeline, task_name: str) -> str:
 def load_infographic_task_prompt(task_name: str) -> str:
     """Load an infographic-pipeline task prompt by task name."""
     return _load_by_pipeline("infographic", task_name)
+
+
+def load_comic_task_prompt(task_name: str) -> str:
+    """Load a comic-pipeline task prompt by task name."""
+    return _load_by_pipeline("comic", task_name)
 
 
 # ---- provider guidelines ---------------------------------------------------
@@ -165,11 +171,13 @@ def load_provider_guidelines(provider: str) -> str | None:
 __all__ = [
     "TASK_PROMPTS",
     "INFOGRAPHIC_TASK_PROMPTS",
+    "COMIC_TASK_PROMPTS",
     "get_prompts_dir",
     "get_providers_dir",
     "load_task_prompt",
     "load_all_prompts",
     "load_infographic_task_prompt",
+    "load_comic_task_prompt",
     "load_provider_guidelines",
     "load_prompt_for",
 ]

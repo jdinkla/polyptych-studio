@@ -15,6 +15,9 @@ from .model_config import load_image_model_config, load_model_config
 from .pipeline import (
     SlidePipeline,
     ALL_STEPS,
+    COMIC_MODELS,
+    COMIC_OUTPUT_FILES,
+    COMIC_STEPS,
     INFOGRAPHIC_STEPS,
     TASK_OUTPUT_FILES,
     TASK_MODELS,
@@ -25,6 +28,7 @@ from .pipeline import (
 from .providers import list_all_text_providers
 from .providers.base import TransientProviderError
 from .run_config import (
+    ComicRunConfig,
     InfographicRunConfig,
     PipelineRunConfig,
     SlideRunConfig,
@@ -75,7 +79,7 @@ def _add_advanced_image_args(parser: argparse.ArgumentParser) -> None:
         default=None,
         metavar="PATH",
         help="Path to a reference image (brand asset, source chart, exemplar). "
-        "Repeat for multiple. Applied to every slide. Requires a provider "
+        "Repeat for multiple. Applied to every image. Requires a provider "
         "that supports reference images (openai gpt-image-2, gemini).",
     )
     parser.add_argument(
@@ -127,8 +131,7 @@ def _add_image_flags(parser: argparse.ArgumentParser) -> None:
         type=str,
         choices=["low", "medium", "high", "xhigh", "max", "auto"],
         default=None,
-        help="Quality (OpenAI; xhigh/max require GPT Image 2.5). Defaults to high for "
-        "slide and infographic.",
+        help="Quality (OpenAI; xhigh/max require GPT Image 2.5). Default: high.",
     )
     parser.add_argument(
         "--aspect-ratio",
@@ -136,7 +139,7 @@ def _add_image_flags(parser: argparse.ArgumentParser) -> None:
         type=str,
         choices=["16:9", "4:3", "3:4", "9:16", "1:1"],
         default=None,
-        help="Aspect ratio (default: 16:9).",
+        help="Aspect ratio (default: 16:9; comic: 3:4).",
     )
     _add_advanced_image_args(parser)
 
@@ -191,12 +194,14 @@ def register_validation_pipeline(
 _SUBCOMMAND_TO_PIPELINE: dict[str, str] = {
     "deck": "slide",
     "infographic": "infographic",
+    "comic": "comic",
 }
 
 
 _OPENAI_DEFAULT_QUALITY = {
     "slide": "high",
     "infographic": "high",
+    "comic": "high",
 }
 
 
@@ -212,7 +217,7 @@ def register_image_quality_default(pipeline: str, quality: str) -> None:
 def _resolve_image_quality(args: argparse.Namespace, pipeline_name: str) -> str | None:
     """Resolve --quality with per-pipeline OpenAI defaults.
 
-    Slide and infographic both default to 'high' on OpenAI gpt-image-2.
+    Every core pipeline defaults to 'high' on OpenAI: their images carry text.
     Other providers and explicit --quality values pass through unchanged.
     """
     explicit = args.quality if hasattr(args, "quality") and args.quality else None
@@ -350,7 +355,7 @@ def _run_pipeline_command(
         selection: Optional ``(args attribute, from_namespace kwarg, parser)``
             triple for item-selection flags (``--slides``).
         pass_force: Whether this pipeline forwards ``--force`` to
-            :func:`resolve_from_step` (slide only).
+            :func:`resolve_from_step` (slide and comic).
         pipeline_kwargs: Optional extra ``SlidePipeline`` constructor kwargs
             derived from args.
         validate_args: Optional pre-flight check run after the source-file
@@ -472,6 +477,23 @@ def infographic_command(args: argparse.Namespace) -> int:
     )
 
 
+def comic_command(args: argparse.Namespace) -> int:
+    """Handle the comic command."""
+    if args.concurrency < 1:
+        print("Error: --concurrency must be a positive integer", file=sys.stderr)
+        return 1
+    return _run_pipeline_command(
+        args,
+        default_output_dir="comic_output",
+        steps=COMIC_STEPS,
+        output_files=COMIC_OUTPUT_FILES,
+        models=COMIC_MODELS,
+        make_run_config=ComicRunConfig.from_namespace,
+        run_method="run_comic_pipeline",
+        pass_force=True,
+    )
+
+
 def validate_command(args: argparse.Namespace) -> int:
     """Validate task YAML outputs against their Pydantic schemas.
 
@@ -499,6 +521,7 @@ def validate_command(args: argparse.Namespace) -> int:
             INFOGRAPHIC_OUTPUT_FILES,
             INFOGRAPHIC_MODELS,
         ),
+        ("comic", COMIC_STEPS, COMIC_OUTPUT_FILES, COMIC_MODELS),
         *_EXTRA_VALIDATION_PIPELINES,
     ]
 
@@ -765,7 +788,7 @@ def build_parser(
     *,
     prog: str = "polyptych",
     description: str = (
-        "Turn a source text into visual media: slide decks and single-page infographics"
+        "Turn a source text into visual media: slide decks, single-page infographics and comic pages"
     ),
     register_extra: Callable[[Any], None] | None = None,
 ) -> argparse.ArgumentParser:
@@ -996,6 +1019,152 @@ def build_parser(
     _add_text_provider_args(info_parser)
     _add_image_model_arg(info_parser)
 
+    # Comic command
+    comic_parser = subparsers.add_parser(
+        "comic",
+        help="Turn a story into finished multi-panel comic-book pages",
+    )
+    comic_parser.add_argument(
+        "source_file", type=str, help="Path to the source story file"
+    )
+    comic_parser.add_argument(
+        "--output-dir",
+        "-o",
+        type=str,
+        default=None,
+        help="Output directory for generated files (default: ./comic_output/)",
+    )
+    comic_parser.add_argument(
+        "--model",
+        "-m",
+        type=str,
+        default=None,
+        help="Override all LLM models for this run (ignores per-task config). "
+        "Also settable via POLYPTYCH_MODEL env var (deprecated alias: SLIDE_GEN_MODEL).",
+    )
+    comic_parser.add_argument(
+        "--target-beats",
+        "-t",
+        type=int,
+        default=None,
+        help="Target number of beats to select (sizes K1). If omitted, K0 "
+        "estimates a count scaled to the story's length and density.",
+    )
+    comic_parser.add_argument(
+        "--skip-refs",
+        action="store_true",
+        default=False,
+        help="Skip reference sheet generation (rely on in-prompt character descriptions)",
+    )
+    comic_parser.add_argument(
+        "--refs-from",
+        type=str,
+        default=None,
+        metavar="DIR",
+        help="Reuse reference sheets from a prior run's output dir "
+        "(<DIR>/task-refs-references.yaml + references/): copies them into this "
+        "run's references/, and gives characters and locations of the same name the "
+        "appearance they had there. Only sheets for subjects new to this run are drawn.",
+    )
+    comic_parser.add_argument(
+        "--ref-characters",
+        type=str,
+        default=None,
+        help="Draw the reference sheets of these characters only (comma-separated "
+        "names), also when sheets already exist",
+    )
+    comic_parser.add_argument(
+        "--ref-locations",
+        type=str,
+        default=None,
+        help="Draw the reference sheets of these locations only (comma-separated "
+        "names), also when sheets already exist",
+    )
+    comic_parser.add_argument(
+        "--ref-props",
+        type=str,
+        default=None,
+        help="Draw the reference sheets of these props only (comma-separated "
+        "names), also when sheets already exist",
+    )
+    comic_parser.add_argument(
+        "--force",
+        action="store_true",
+        default=False,
+        help="Force regeneration of the --from step and every step that depends "
+        "on it, ignoring existing files (a plain --force run resumes at a0, so it "
+        "rebuilds everything). Independent branches are left alone: --from refs "
+        "--force rebuilds only the reference sheets, reusing the existing k1/k2/k3 "
+        "script and the page images.",
+    )
+    comic_parser.add_argument(
+        "--skip-critique",
+        action="store_true",
+        default=False,
+        help="Skip the KC comprehension critique (blind read -> source-grounded "
+        "review of the finished comic) between k3 and the page prompts.",
+    )
+    comic_parser.add_argument(
+        "--critique-rounds",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Number of KC critique-refine iterations (default: 2).",
+    )
+    comic_parser.add_argument(
+        "--critique-recover-coverage",
+        action="store_true",
+        default=False,
+        help="Let the KC critique auto-close coverage gaps by re-running "
+        "k1->k2->k3 (structure-changing; off by default). Clarity gaps always "
+        "rewrite k3 in place when the critique is enabled.",
+    )
+    comic_parser.add_argument(
+        "--concurrency",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Render N images at the same time, first the reference sheets, then "
+        "the pages (default: 1).",
+    )
+    _add_image_flags(comic_parser)
+    _add_preset_flags(comic_parser)
+    comic_parser.add_argument(
+        "--style",
+        type=str,
+        default=None,
+        help="Path to a style transfer prompt file (markdown) — applied to the STYLE "
+        "section of every page. A sibling .png/.jpg next to the .md is auto-used "
+        "as a reference exemplar.",
+    )
+    comic_parser.add_argument(
+        "--skip-images",
+        action="store_true",
+        default=False,
+        help="Skip the page images, only generate the page prompts. The reference "
+        "sheets are still drawn; add --skip-refs for a run without any image",
+    )
+    comic_parser.add_argument(
+        "--from",
+        dest="start",
+        type=str,
+        choices=["auto", *COMIC_STEPS],
+        default=None,
+        help="Step to start from (default: auto, resumes from last valid output). "
+        "Steps: a0 (cast), k0 (beat count), refs (sheets), k1 (beats), k2 (pages), "
+        "k3 (panels), kc (critique), prompts, images.",
+    )
+    comic_parser.add_argument(
+        "--to",
+        dest="end",
+        type=str,
+        choices=COMIC_STEPS,
+        default=None,
+        help="Step to end at (default: images)",
+    )
+    _add_text_provider_args(comic_parser)
+    _add_image_model_arg(comic_parser)
+
     # Validate command
     validate_parser = subparsers.add_parser(
         "validate", help="Validate task YAML outputs against Pydantic schemas"
@@ -1008,7 +1177,7 @@ def build_parser(
         type=str,
         nargs="?",
         default=None,
-        help="Specific task to validate (e.g., task1, n0, i2). If omitted, validates all.",
+        help="Specific task to validate (e.g., task1, i2, k3). If omitted, validates all.",
     )
     validate_parser.add_argument(
         "--json",
@@ -1134,6 +1303,9 @@ def main() -> int:
 
     if args.command == "infographic":
         return infographic_command(args)
+
+    if args.command == "comic":
+        return comic_command(args)
 
     if args.command == "validate":
         return validate_command(args)

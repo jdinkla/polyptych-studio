@@ -40,6 +40,15 @@ tasks:
   i2: fast           # Image prompts — formulaic per-variant
   i2_critique: thinking   # Prompt audit — must catch what i2 missed
   i2_refine: fast          # Targeted prompt corrections
+  # Comic pipeline
+  a0: fast           # Cast and location extraction: read and list
+  k0: fast           # Beat count: scale the adaptation to the source
+  k1: thinking       # Beat selection: dramatic adaptation of the whole story
+  k2: thinking       # Page and panel breakdown: pacing and layout
+  k3: thinking       # Panel script and lettering
+  kc_read: thinking  # Blind read: what does a reader not follow?
+  kc_review: thinking  # Judges the reader's questions against the source
+  kc_refine: thinking  # Rewrites flagged panels within the lettering limits
   # Shared
   # Unused: no pipeline step or prompt loads the enrichment tier. Kept so the
   # name stays reserved; tests/polyptych/test_task_registry.py excludes it.
@@ -54,6 +63,15 @@ max_output_tokens:
   i2: 16000           # Image prompt generation (multiple variants)
   i2_critique: 8000   # Prompt audit
   i2_refine: 16000    # Prompt correction (full TaskI2Output replacement)
+  # Comic pipeline
+  a0: 16000           # Cast and locations
+  k0: 16000           # Beat count and key sequences
+  k1: 32000           # Many beats with dialogue
+  k2: 16000           # Pages with panel lists
+  k3: 32000           # Art and lettering per panel
+  kc_read: 16000      # Reader's synopsis and questions
+  kc_review: 24000    # One verdict per reader question
+  kc_refine: 32000    # Returns the full K3 script
 
 # Per-task extended thinking budgets (applies only to providers that support it)
 # Tasks not listed use the default. Fast-tier tasks pass no thinking budget.

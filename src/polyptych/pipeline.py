@@ -8,8 +8,14 @@ keep working unchanged.
 """
 
 from .pipeline_base import SlidePipelineBase
+from .pipeline_comic import SlidePipelineComicMixin
 from .pipeline_config import (
     ALL_STEPS,
+    COMIC_MODELS,
+    COMIC_OUTPUT_FILES,
+    COMIC_STEP_DEPENDENCIES,
+    COMIC_STEPS,
+    ComicStepName,
     INFOGRAPHIC_MODELS,
     INFOGRAPHIC_OUTPUT_FILES,
     INFOGRAPHIC_STEP_DEPENDENCIES,
@@ -31,6 +37,11 @@ from .pipeline_task import SlidePipelineTaskMixin
 __all__ = [
     "SlidePipeline",
     "ALL_STEPS",
+    "COMIC_MODELS",
+    "COMIC_OUTPUT_FILES",
+    "COMIC_STEP_DEPENDENCIES",
+    "COMIC_STEPS",
+    "ComicStepName",
     "INFOGRAPHIC_MODELS",
     "INFOGRAPHIC_OUTPUT_FILES",
     "INFOGRAPHIC_STEP_DEPENDENCIES",
@@ -48,9 +59,10 @@ __all__ = [
 class SlidePipeline(
     SlidePipelineTaskMixin,
     SlidePipelineInfographicMixin,
+    SlidePipelineComicMixin,
     SlidePipelineBase,
 ):
-    """Orchestrates the slide and infographic pipelines.
+    """Orchestrates the slide, infographic and comic pipelines.
 
     All methods live on the per-pipeline-type mixins. ``SlidePipelineBase``
     provides ``__init__`` and the cross-pipeline plumbing (model resolution,

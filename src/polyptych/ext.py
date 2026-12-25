@@ -3,9 +3,9 @@
 This module is the **single supported surface** for downstream packages that
 add their own pipelines (extra steps, tasks, run-configs, and CLI subcommands)
 without forking the core. It re-exports the registry builders, task-spec
-primitives, run-config bases, preset tables, prompt loaders, the slide/
-infographic pipeline mixins, and the CLI building blocks under stable public
-names.
+primitives, run-config bases, preset tables, prompt loaders, the slide,
+infographic and comic pipeline mixins, and the CLI building blocks under stable
+public names.
 
 Why a dedicated module: the core keeps these helpers ``_``-private inside their
 home modules so it stays free to refactor internals. ``ext`` pins the subset
@@ -20,9 +20,13 @@ extend ``build_parser`` via the exported arg-adders and command handlers.
 
 from __future__ import annotations
 
-# --- pipeline_config: step-map builders, slide/infographic tables, helpers ---
+# --- pipeline_config: step-map builders, the core pipelines' tables, helpers ---
 from .pipeline_config import (
     ALL_STEPS,
+    COMIC_MODELS,
+    COMIC_OUTPUT_FILES,
+    COMIC_STEP_DEPENDENCIES,
+    COMIC_STEPS,
     INFOGRAPHIC_MODELS,
     INFOGRAPHIC_OUTPUT_FILES,
     INFOGRAPHIC_STEP_DEPENDENCIES,
@@ -30,12 +34,14 @@ from .pipeline_config import (
     STEP_DEPENDENCIES,
     TASK_MODELS,
     TASK_OUTPUT_FILES,
+    ComicStepName,
     InfographicStepName,
     StepName,
     _build_models as build_models,
     _build_output_files as build_output_files,
     _build_step_deps as build_step_deps,
     _make_step_logger as make_step_logger,
+    comic_force_targets,
     find_resume_step,
 )
 
@@ -55,6 +61,7 @@ from .task_registry import (
 
 # --- run_config: base run-config + shared option mixins/helpers ---
 from .run_config import (
+    ComicRunConfig,
     InfographicRunConfig,
     PipelineRunConfig,
     SlideRunConfig,
@@ -81,23 +88,29 @@ from .presets import (
     register_preset_dir,
 )
 
+# --- cast extraction and style framing, shared by story pipelines ---
+from .style_directive import build_style_block
+from .tasks import run_task_a0
+
 # --- prompt_loader: per-pipeline prompt resolution primitives ---
 from .prompt_loader import (
     get_prompts_dir,
     _load_by_pipeline as load_by_pipeline,
     _pipeline_prompt_map as pipeline_prompt_map,
     _read_prompt_by_spec as read_prompt_by_spec,
+    load_comic_task_prompt,
     load_prompt_for,
     load_provider_guidelines,
     register_prompts_dir,
 )
 
-# --- pipeline: the composable slide/infographic base + mixins ---
+# --- pipeline: the composable base + mixins ---
 from .pipeline_base import (
     IMAGE_GEN_AVAILABLE,
     PipelineMixin,
     SlidePipelineBase,
 )
+from .pipeline_comic import SlidePipelineComicMixin
 from .pipeline_infographic import SlidePipelineInfographicMixin
 from .pipeline_task import SlidePipelineTaskMixin
 from .pipeline import SlidePipeline
@@ -130,6 +143,7 @@ from .cli import (
     _run_pipeline_command as run_pipeline_command,
     build_parser,
     clean_source_command,
+    comic_command,
     deck_command,
     infographic_command,
     parse_scene_selection,
@@ -143,6 +157,10 @@ from .cli import (
 __all__ = [
     # pipeline_config
     "ALL_STEPS",
+    "COMIC_MODELS",
+    "COMIC_OUTPUT_FILES",
+    "COMIC_STEP_DEPENDENCIES",
+    "COMIC_STEPS",
     "INFOGRAPHIC_MODELS",
     "INFOGRAPHIC_OUTPUT_FILES",
     "INFOGRAPHIC_STEP_DEPENDENCIES",
@@ -150,12 +168,14 @@ __all__ = [
     "STEP_DEPENDENCIES",
     "TASK_MODELS",
     "TASK_OUTPUT_FILES",
+    "ComicStepName",
     "InfographicStepName",
     "StepName",
     "build_models",
     "build_output_files",
     "build_step_deps",
     "make_step_logger",
+    "comic_force_targets",
     "find_resume_step",
     # task_registry
     "CorePipeline",
@@ -168,6 +188,7 @@ __all__ = [
     "register_model_config_dir",
     "tasks_for_pipeline",
     # run_config
+    "ComicRunConfig",
     "InfographicRunConfig",
     "PipelineRunConfig",
     "SlideRunConfig",
@@ -189,11 +210,15 @@ __all__ = [
     "load_pipeline_preset",
     "register_pipeline_presets",
     "register_preset_dir",
+    # cast extraction, style framing
+    "build_style_block",
+    "run_task_a0",
     # prompt_loader
     "get_prompts_dir",
     "load_by_pipeline",
     "pipeline_prompt_map",
     "read_prompt_by_spec",
+    "load_comic_task_prompt",
     "load_prompt_for",
     "load_provider_guidelines",
     "register_prompts_dir",
@@ -201,6 +226,7 @@ __all__ = [
     "IMAGE_GEN_AVAILABLE",
     "PipelineMixin",
     "SlidePipelineBase",
+    "SlidePipelineComicMixin",
     "SlidePipelineInfographicMixin",
     "SlidePipelineTaskMixin",
     "SlidePipeline",
@@ -226,6 +252,7 @@ __all__ = [
     "run_pipeline_command",
     "build_parser",
     "clean_source_command",
+    "comic_command",
     "deck_command",
     "infographic_command",
     "parse_scene_selection",

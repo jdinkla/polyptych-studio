@@ -2,7 +2,7 @@
 #
 # Each preset bundles a set of image flags (provider, size, aspect-ratio,
 # quality, output-format, compression, image-model) that are reusable across
-# both image-producing polyptych subcommands (deck, infographic).
+# the image-producing polyptych subcommands (deck, infographic, comic).
 #
 # Usage:
 #   uv run polyptych infographic sources/x.md --output-dir generated/x \
@@ -28,6 +28,13 @@ gem-lite:      { provider: "gemini", size: "1K", aspect-ratio: "16:9", image-mod
 openai-low:    { provider: "openai", size: "1536x1024", quality: "low" }
 openai-medium: { provider: "openai", size: "1536x1024", quality: "medium" }
 openai-high:   { provider: "openai", size: "1536x1024", quality: "high" }
+
+# --- Comic pages (portrait) ---------------------------------------------------
+
+gem-comic:        { provider: "gemini", size: "2K", aspect-ratio: "3:4" }
+gem-comic-low:    { provider: "gemini", size: "1K", aspect-ratio: "3:4", image-model: "gemini-3.1-flash-lite-image" }   # draft
+openai-comic:     { provider: "openai", size: "1024x1536", quality: "high" }
+openai-comic-low: { provider: "openai", size: "1024x1536", quality: "low" }    # draft, same page geometry
 
 # --- xAI ----------------------------------------------------------------------
 
