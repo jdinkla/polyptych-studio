@@ -5,7 +5,7 @@
 - **slide** (subcommand `deck`) — a sectioned slide deck from an essay (tasks `task1`…`task7`, then images).
 - **infographic** (subcommand `infographic`) — a single-page infographic (tasks `i0`, `i1`, `i2`, then images).
 
-Plus utility subcommands: `validate`, `clean-source`.
+Plus utility subcommands: `validate`, `clean-source`, `serve`.
 
 ## Prerequisites
 
@@ -127,6 +127,12 @@ Clean PDF-to-markdown conversion artifacts from a source file.
 - `--keep-escapes` — preserve backslash escaping.
 - `--dry-run` — print the cleaning report without writing output.
 
+### `polyptych serve`
+
+Runs the backend of the web UI (source checkout only, see
+[web/README.md](../../web/README.md)). Flags: `--port` (default 4500), `--host`
+(default 127.0.0.1), `--reload`.
+
 ## Pipeline Tasks
 
 ### Slide pipeline (7 tasks)
@@ -229,6 +235,8 @@ Every run writes `manifest.yaml` capturing the resolved configuration (`image_pr
 ## just Targets
 
 Pipeline runs go through one unified target plus per-pipeline passthroughs. Flag combinations are named in `image-presets.yaml` and `pipeline-presets.yaml` instead of in target names.
+
+**Web targets:** `web-install`, `serve`, `serve-backend`, `serve-backend-dev`, `serve-web`, `web-build`, `web-check`.
 
 **Dev targets:** `install`, `test`, `coverage`, `typecheck`, `fmt`, `lint`, `validate DIR`, `clean-source FILE`, `clean DIR`, `help`.
 

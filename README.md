@@ -104,6 +104,20 @@ See the [Resume Pipeline](docs/how-to/resume-pipeline.md) guide for details.
 Use `just --list` for all workflow shortcuts and the
 [CLI Reference](docs/reference/cli-reference.md) for the full flag set.
 
+### Web UI
+
+From a clone of this repo you can also work in the browser: upload a source, pick a
+pipeline, a style and image options, and watch the images appear. The **Styles**
+page previews all style presets. It needs Node.js:
+
+```bash
+just web-install   # first time only
+just serve         # then open http://localhost:3500
+```
+
+The backend runs the same CLI, so each run calls the configured providers and costs
+the same. See [web/README.md](web/README.md).
+
 ## Operating modes
 
 The system can be driven two ways:
@@ -138,11 +152,13 @@ src/
     pipeline.py              # Pipeline orchestration (slide + infographic mixins)
     cli.py                   # polyptych CLI
     models/                  # Pydantic schemas (slide.py, infographic.py)
+    server/                  # FastAPI backend of the web UI
     tasks/                   # Task implementations (task_01..task_07, task_i0..task_i2)
 prompts/
   tasks/                     # Task prompt templates
   style-transfer/            # Visual style presets
   providers/                 # Provider-specific best practices
+web/                         # Web UI (React + Vite)
 docs/                        # Documentation (tutorial, how-to, reference, explanation)
 model_config.yaml            # Per-task LLM model tier configuration
 image_model_config.yaml      # Per-provider image generation model configuration

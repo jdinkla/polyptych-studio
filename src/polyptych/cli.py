@@ -723,6 +723,44 @@ def clean_source_command(args: argparse.Namespace) -> int:
     return 0
 
 
+def serve_command(args: argparse.Namespace) -> int:
+    """Run the web UI backend (FastAPI) that drives the pipelines."""
+    try:
+        from .server.main import serve
+    except ImportError as exc:
+        print(
+            f"The web UI only runs from a source checkout (see web/README.md): {exc}",
+            file=sys.stderr,
+        )
+        return 1
+
+    serve(port=args.port, host=args.host, reload=args.reload)
+    return 0
+
+
+def _register_serve(subparsers: Any) -> None:
+    """Add ``serve`` to this CLI only.
+
+    Not part of :func:`build_parser`, whose subcommands extension CLIs inherit:
+    an extension may ship its own ``serve``.
+    """
+    serve_parser = subparsers.add_parser(
+        "serve", help="Run the web UI backend (source checkout only)"
+    )
+    serve_parser.add_argument(
+        "--port", type=int, default=4500, help="Port to listen on (default: 4500)"
+    )
+    serve_parser.add_argument(
+        "--host",
+        type=str,
+        default="127.0.0.1",
+        help="Host to bind (default: 127.0.0.1)",
+    )
+    serve_parser.add_argument(
+        "--reload", action="store_true", help="Auto-reload on backend code changes"
+    )
+
+
 def build_parser(
     *,
     prog: str = "polyptych",
@@ -1021,7 +1059,7 @@ def build_parser(
 
 def main() -> int:
     """Main entry point for the CLI."""
-    parser = build_parser()
+    parser = build_parser(register_extra=_register_serve)
     args = parser.parse_args()
 
     # Wire the polyptych logger before any subcommand runs. ``force=True`` so
@@ -1102,6 +1140,9 @@ def main() -> int:
 
     if args.command == "clean-source":
         return clean_source_command(args)
+
+    if args.command == "serve":
+        return serve_command(args)
 
     return 0
 

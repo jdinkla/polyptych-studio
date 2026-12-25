@@ -16,7 +16,8 @@ image generation (Gemini, OpenAI, xAI, Vertex AI via the `pixbridge` package).
 ```
 src/
   common/                    # Shared utilities (usage logging)
-  polyptych/                 # Pipelines (slide tasks 1-7, infographic i0-i2)
+  polyptych/                 # Pipelines (slide tasks 1-7, infographic i0-i2), server/ (web UI backend)
+web/                         # Web UI (React + Vite), see web/README.md
 prompts/
   tasks/                     # Task prompt templates (task-01..task-07, task-i0..task-i2)
   style-transfer/            # Visual style presets (anime, editorial, gothic-horror, infographic, noir, period-art, sci-fi)
@@ -34,7 +35,7 @@ justfile                     # Common workflow shortcuts
 ## CLI Tool
 
 One CLI entry point: `polyptych`, with subcommands `deck` (slide), `infographic`,
-`validate`, and `clean-source`.
+`validate`, `clean-source`, and `serve` (web UI backend, source checkout only).
 
 For detailed subcommands, flags, pipeline task tables, environment variables,
 output structure, and just targets, see **[docs/reference/cli-reference.md](docs/reference/cli-reference.md)**.
@@ -97,7 +98,9 @@ image-generation flag set:
 - `--output-format {png,jpeg,webp}` / `--compression N` — OpenAI GPT Image 2 / 2.5 only
 - `--style PATH` — path to a style-transfer markdown preset. If a sibling image
   (`<name>.png/.jpg/.jpeg/.webp`) exists next to the `.md`, it is auto-prepended
-  to the reference list (providers supporting refs only)
+  to the reference list (providers supporting refs only). A `<name>.thumb.webp`
+  sibling is only the preview in the web UI and never a reference; it is left out
+  of the wheel
 
 **Resolution order** (highest wins): explicit CLI flag > `--pipeline-preset` >
 `--image-preset` > per-pipeline defaults > built-ins.

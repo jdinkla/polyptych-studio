@@ -59,6 +59,8 @@ build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/common", "src/polyptych"]
+# The web UI runs from a source checkout only (it needs the built SPA and `uv run`).
+exclude = ["/src/polyptych/server", "*.thumb.webp"]
 
 [tool.hatch.build.targets.wheel.force-include]
 # Bundle the repo-root runtime data into the wheel under polyptych/_data/ so a
@@ -86,6 +88,10 @@ exclude = [
     "/examples",
     "/scripts",
     "/generated",
+    "/web",
+    "/src/polyptych/server",
+    "/tests/polyptych/server",
+    "*.thumb.webp",
     "/justfile",
     "/uv.lock",
     "/.envrc.example",
@@ -120,6 +126,11 @@ venv = ".venv"
 
 [dependency-groups]
 dev = [
+    # web UI backend (polyptych.server), source checkout only
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "python-multipart>=0.0.9,<1",
+    "httpx>=0.27",
     "pyright>=1.1.409",
     "pytest>=9.0.2",
     "pytest-cov>=7.0.0",

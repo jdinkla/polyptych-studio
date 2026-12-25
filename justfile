@@ -78,6 +78,43 @@ clean DIR:
     @rm -rf {{DIR}}/prompts/* {{DIR}}/images/*
     @rm -f {{DIR}}/task*.yaml
 
+# --- Web UI ---
+
+[group('web')]
+[doc("Install web dependencies (npm)")]
+web-install:
+    cd web && npm install
+
+[group('web')]
+[doc("Run backend + web together, then open http://localhost:3500")]
+serve:
+    npx concurrently -n "api,web" -c "yellow,green" "just serve-backend" "just serve-web"
+
+[group('web')]
+[doc("Run the FastAPI backend that drives the pipelines")]
+serve-backend PORT="4500":
+    uv run polyptych serve --port {{PORT}}
+
+[group('web')]
+[doc("Run the backend with autoreload (restarts drop running jobs)")]
+serve-backend-dev PORT="4500":
+    uv run polyptych serve --port {{PORT}} --reload
+
+[group('web')]
+[doc("Run the Vite dev server (proxies /api to the backend)")]
+serve-web WEB_PORT="3500" MIDDLEWARE_PORT="4500":
+    cd web && WEB_PORT={{WEB_PORT}} MIDDLEWARE_PORT={{MIDDLEWARE_PORT}} npm run dev
+
+[group('web')]
+[doc("Build the SPA into build/web (served by `polyptych serve`)")]
+web-build:
+    cd web && npm run build
+
+[group('web')]
+[doc("Lint, typecheck and test the web app")]
+web-check:
+    cd web && just check
+
 # --- Generation (use --image-preset / --pipeline-preset for flag bundles) ---
 
 [group('gen')]

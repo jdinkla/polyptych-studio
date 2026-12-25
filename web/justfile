@@ -1,0 +1,50 @@
+WEB_PORT := env_var_or_default("WEB_PORT", "3500")
+MIDDLEWARE_PORT := env_var_or_default("MIDDLEWARE_PORT", "4500")
+
+[doc("Show available commands")]
+default:
+    @just --list --unsorted
+
+[group('dev')]
+[doc("Install web dependencies")]
+install:
+    npm install
+
+[group('dev')]
+[doc("Start the Vite dev server (proxies /api to the backend)")]
+dev:
+    PORT={{WEB_PORT}} WEB_PORT={{WEB_PORT}} MIDDLEWARE_PORT={{MIDDLEWARE_PORT}} npm run dev
+
+[group('dev')]
+[doc("Build the SPA into ../build/web")]
+build:
+    npm run build
+
+[group('dev')]
+[doc("Lint with biome")]
+lint:
+    npx biome check .
+
+[group('dev')]
+[doc("Lint and apply safe autofixes")]
+lint-fix:
+    npx biome check --write .
+
+[group('dev')]
+[doc("TypeScript type checking (no emit)")]
+typecheck:
+    npx tsc --noEmit
+
+[group('test')]
+[doc("Run unit tests")]
+test:
+    npm run test:run
+
+[group('test')]
+[doc("Run unit tests with coverage")]
+test-coverage:
+    npm run test:coverage
+
+[group('dev')]
+[doc("All quality checks (lint + typecheck + test)")]
+check: lint typecheck test

@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 73 more visual style presets under `prompts/style-transfer/`, 79 in total, with
   the new categories `gothic-horror/` and `sci-fi/`.
+- Web UI for the slide and infographic pipelines with a preview page for all styles
+  (`just serve`, `polyptych serve`). It runs from a source checkout and is not part
+  of the PyPI package.
 
 ### Changed
 
