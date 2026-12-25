@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Requires pixbridge 0.2.7. Gemini and Vertex now receive up to 14 reference images
+  per request instead of 6, so crowded comic pages keep all their sheets.
+- OpenAI: `--size` is now rendered exactly as given. Sizes such as `2560x1440` or
+  `3840x2160` used to be replaced by the default size of their aspect ratio. Check the
+  cost if you pass a large one. The bundled presets keep their dimensions.
+- OpenAI: `--aspect-ratio 4:3` and `3:4` without a size now render at 1536x1152 and
+  1152x1536 instead of the 3:2 and 2:3 sizes.
+
 ## [0.7.0] - 2026-12-25
 
 ### Added
