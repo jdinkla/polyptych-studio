@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import math
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -167,6 +168,20 @@ def _csv_list(value: str | None) -> list[str] | None:
     return names or None
 
 
+def _parse_page_edits(values: list[str] | None) -> dict[int, list[str]]:
+    """Parse ``--edit "PAGE: INSTRUCTION"`` values into instructions per page."""
+    edits: dict[int, list[str]] = {}
+    for value in values or []:
+        match = re.fullmatch(r"\s*(\d+)\s*:\s*(\S.*?)\s*", value, re.DOTALL)
+        if match is None:
+            raise ValueError(
+                f"Invalid --edit value {value!r}. Expected 'PAGE: INSTRUCTION', "
+                "for example '6: Remove the hat from his head.'"
+            )
+        edits.setdefault(int(match[1]), []).append(match[2])
+    return edits
+
+
 @dataclass(frozen=True, kw_only=True)
 class ComicRunConfig(PipelineRunConfig, _CritiqueOptions):
     aspect_ratio: str = "3:4"
@@ -185,16 +200,26 @@ class ComicRunConfig(PipelineRunConfig, _CritiqueOptions):
     critique_recover_coverage: bool = False
     # Sheets, and later pages, rendered at the same time.
     concurrency: int = 1
+    # Changes to finished pages, by page number. Applied by the edit step.
+    page_edits: dict[int, list[str]] = field(default_factory=dict)
 
     @classmethod
     def from_namespace(
         cls, args: argparse.Namespace, *, from_step: str
     ) -> ComicRunConfig:
+        page_edits = _parse_page_edits(getattr(args, "edit", None))
+        to_step = args.end
+        if page_edits:
+            if args.skip_images:
+                raise ValueError("--edit and --skip-images exclude each other")
+            to_step = "edit"
+        elif "edit" in (from_step, to_step):
+            raise ValueError("The edit step needs at least one --edit")
         return cls(
             **_common_image_kwargs(args, "comic"),
             skip_images=args.skip_images,
             from_step=from_step,
-            to_step=args.end,
+            to_step=to_step,
             force=args.force,
             target_beats=args.target_beats,
             skip_refs=args.skip_refs,
@@ -206,6 +231,7 @@ class ComicRunConfig(PipelineRunConfig, _CritiqueOptions):
             critique_rounds=args.critique_rounds,
             critique_recover_coverage=args.critique_recover_coverage,
             concurrency=args.concurrency,
+            page_edits=page_edits,
         )
 
     def _manifest_extras(self) -> dict[str, Any]:

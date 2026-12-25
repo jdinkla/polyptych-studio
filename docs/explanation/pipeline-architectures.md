@@ -99,6 +99,7 @@ Images are named `infographic-vN.{ext}` where N is the variant number (1-indexed
 | `kc` | Critique | A blind read of the script, judged against the source, and a refine | A0, K1–K3 |
 | `prompts` | Page prompts | Assembled in code, no LLM call | A0, K1–K3, refs |
 | `images` | Pages | One image per page, with the page's sheets attached | prompts, refs |
+| `edit` | Page edits | Only with `--edit`: one change to a finished page | the page image |
 
 ### Key Architectural Details
 
@@ -116,9 +117,11 @@ Images are named `infographic-vN.{ext}` where N is the variant number (1-indexed
 
 **Failed sheets hold back the pages.** A page drawn without its sheet would have to be paid for again, so the run stops before the pages. The next run draws the missing sheets and goes on.
 
+**Edit or redraw.** A redraw changes the whole page, so it can break what was right. `edit` sends the finished page back with one instruction and is the better choice for a small local mistake. An edit exists only in the image: if the script caused the mistake, correct `k3` too, or a later redraw brings it back. Staging and layout problems need a corrected script and a redraw.
+
 ### Output
 
-Pages are named `page-NNN.{ext}`, sheets `references/ref-<name>.{ext}`. A redrawn sheet keeps its predecessor as `ref-<name>.vN.{ext}`.
+Pages are named `page-NNN.{ext}`, sheets `references/ref-<name>.{ext}`. A redrawn sheet keeps its predecessor as `ref-<name>.vN.{ext}`, an edited page as `page-history/page-NNN.vN.{ext}`.
 
 ---
 

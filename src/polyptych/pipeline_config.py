@@ -112,11 +112,16 @@ INFOGRAPHIC_STEP_DEPENDENCIES: dict[str, list[str]] = _build_step_deps(
 # Comic Pipeline Steps
 # =============================================================================
 
-COMIC_STEPS = ["a0", "k0", "refs", "k1", "k2", "k3", "kc", "prompts", "images"]
-ComicStepName = Literal["a0", "k0", "refs", "k1", "k2", "k3", "kc", "prompts", "images"]
+COMIC_STEPS = [
+    "a0", "k0", "refs", "k1", "k2", "k3", "kc", "prompts", "images", "edit"
+]  # fmt: skip
+ComicStepName = Literal[
+    "a0", "k0", "refs", "k1", "k2", "k3", "kc", "prompts", "images", "edit"
+]
 
 # refs renders images and has a manifest but no prompt file; the page prompts
-# are assembled in code, so prompts and images are untracked.
+# are assembled in code, so prompts and images are untracked. edit changes finished
+# pages and needs nothing but them.
 _COMIC_BOUNDARY_OUTPUT: dict[str, tuple[str, type[BaseModel]]] = {
     "refs": (REFS_FILENAME, TaskRefsOutput)
 }
@@ -124,6 +129,7 @@ _COMIC_BOUNDARY_DEPS: dict[str, list[str]] = {
     "refs": ["a0"],
     "prompts": ["a0", "k1", "k2", "k3"],
     "images": ["a0", "k1", "k2", "k3"],
+    "edit": [],
 }
 
 COMIC_OUTPUT_FILES = _build_output_files(COMIC_STEPS, _COMIC_BOUNDARY_OUTPUT)
@@ -140,7 +146,8 @@ COMIC_STEP_DEPENDENCIES: dict[str, list[str]] = _build_step_deps(
 #         └─ refs
 #
 # refs has no successor on purpose: new sheets do not invalidate the script, and
-# existing pages are redrawn only on request (``--from images --force``).
+# existing pages are redrawn only on request (``--from images --force``). edit runs
+# only for the pages named with ``--edit``.
 _COMIC_FORCE_EDGES: dict[str, list[str]] = {
     "a0": ["k0", "refs"],
     "k0": ["k1"],
@@ -151,6 +158,7 @@ _COMIC_FORCE_EDGES: dict[str, list[str]] = {
     "kc": ["prompts"],
     "prompts": ["images"],
     "images": [],
+    "edit": [],
 }
 
 

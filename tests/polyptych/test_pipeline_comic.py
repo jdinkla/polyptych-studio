@@ -946,6 +946,7 @@ class TestValidatorRegistration:
             "kc",
             "prompts",
             "images",
+            "edit",
         ]
         assert COMIC_MODELS["k1"].__name__ == "TaskK1Output"
         assert COMIC_MODELS["k3"].__name__ == "TaskK3Output"

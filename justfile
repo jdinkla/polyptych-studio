@@ -120,8 +120,9 @@ web-check:
 
 [group('gen')]
 [doc("Run a pipeline (deck, infographic or comic). Example: just gen infographic sources/x.md --output-dir generated/x --image-preset openai-low")]
+[positional-arguments]
 gen PIPELINE +ARGS:
-    uv run polyptych {{PIPELINE}} {{ARGS}}
+    uv run polyptych "$@"
 
 [group('gen')]
 [doc("Run the slide deck pipeline (passthrough to `polyptych deck`)")]
@@ -135,8 +136,9 @@ infographic +ARGS:
 
 [group('gen')]
 [doc("Run the comic pipeline (passthrough to `polyptych comic`)")]
+[positional-arguments]
 comic +ARGS:
-    uv run polyptych comic {{ARGS}}
+    uv run polyptych comic "$@"
 
 # --- Image generation (pixbridge CLI) ---
 

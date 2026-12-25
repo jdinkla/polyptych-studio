@@ -9,7 +9,8 @@ Steps: ``a0`` extracts the cast, locations and props; ``k0`` sizes the adaptatio
 beats, ``k2`` paces them into pages and panels, ``k3`` writes each panel's art
 and lettering; ``kc`` has the script read blind and fixes what a reader could not
 follow. ``prompts`` then assembles one prompt per page in code, so the lettering
-reaches the image model verbatim, and ``images`` renders the pages.
+reaches the image model verbatim, and ``images`` renders the pages. ``edit`` changes
+finished pages on request (see :mod:`.pipeline_comic_edit`).
 """
 
 from __future__ import annotations
@@ -40,6 +41,7 @@ from .models import (
 )
 from .pipeline_base import IMAGE_GEN_AVAILABLE, PipelineMixin
 from .pipeline_comic_critique import ComicCritiqueMixin
+from .pipeline_comic_edit import ComicEditMixin
 from .pipeline_config import (
     COMIC_MODELS,
     COMIC_OUTPUT_FILES,
@@ -152,7 +154,7 @@ def _lettering_lines(script: ComicPanelScript) -> list[str]:
     return lines
 
 
-class SlidePipelineComicMixin(ComicCritiqueMixin, PipelineMixin):
+class SlidePipelineComicMixin(ComicCritiqueMixin, ComicEditMixin, PipelineMixin):
     """Mixin holding comic-pipeline methods for SlidePipeline."""
 
     def _load_comic_task_output(self, task_name: str) -> bool:
@@ -631,16 +633,28 @@ class SlidePipelineComicMixin(ComicCritiqueMixin, PipelineMixin):
                 f"Step order: {', '.join(COMIC_STEPS)}"
             )
 
+        if config.page_edits and not _supports_references(config.provider):
+            raise ValueError(
+                f"{config.provider} does not accept images as input, so it cannot "
+                "edit pages. Choose another provider with --provider."
+            )
+
         print("Running Comic Pipeline")
         print(f"  Source: {self.source_path}")
         print(f"  Output: {self.output_dir}")
         if config.from_step != "a0":
             print(f"  Starting from: {config.from_step}")
-        if config.to_step != "images":
+        if config.to_step not in ("images", "edit"):
             print(f"  Stopping after: {config.to_step}")
         if config.skip_refs:
             print("  Reference sheets: skipped")
         print()
+
+        if config.from_step == "edit":
+            # Needs nothing but the pages. The manifest keeps describing the run
+            # that drew them; page-edits.yaml records the edits.
+            self.run_comic_edits(config, image_model=image_model)
+            return self.output_dir
 
         style_prompt = None
         if config.style_prompt_path:
@@ -925,6 +939,12 @@ class SlidePipelineComicMixin(ComicCritiqueMixin, PipelineMixin):
                 )
 
         self._write_manifest("comic", config)
+
+        if config.page_edits and in_range("edit"):
+            if self.image_failures:
+                print("[edit] Skipped: some images failed. Repeat --edit afterwards.")
+            else:
+                self.run_comic_edits(config, image_model=image_model)
 
         print()
         print("Comic pipeline complete!")

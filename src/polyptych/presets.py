@@ -291,6 +291,27 @@ def _apply_layer(args: argparse.Namespace, layer: dict[str, Any]) -> None:
             setattr(args, dest, value)
 
 
+def _apply_last_image_settings(args: argparse.Namespace) -> None:
+    """Fill the image flags of a page edit from the manifest of the output dir.
+
+    The defaults would return the page from another model or at a lower
+    resolution. Any image flag from the user turns this off, because settings of
+    one provider make no sense for another.
+    """
+    keys = {
+        "provider": "image_provider",
+        "image_model": "image_model",
+        "size": "image_size",
+        "aspect_ratio": "aspect_ratio",
+        "quality": "image_quality",
+    }
+    if not args.output_dir or any(getattr(args, dest) is not None for dest in keys):
+        return
+    manifest = _read_yaml_file(Path(args.output_dir) / "manifest.yaml")
+    for dest, key in keys.items():
+        setattr(args, dest, manifest.get(key))
+
+
 def apply_presets(
     args: argparse.Namespace,
     *,
@@ -313,8 +334,13 @@ def apply_presets(
     """
     if image_preset:
         _apply_layer(args, load_image_preset(image_preset))
+    elif getattr(args, "edit", None):
+        _apply_last_image_settings(args)
     if pipeline_preset:
         _apply_layer(args, load_pipeline_preset(pipeline, pipeline_preset))
+    if getattr(args, "edit", None) and _is_unset(args.start):
+        # Without an explicit --from, only the named pages are touched.
+        args.start = "edit"
     fill_image_defaults(args, pipeline)
     fill_pipeline_defaults(args, pipeline)
 

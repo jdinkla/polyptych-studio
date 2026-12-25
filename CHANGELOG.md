@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Comic: `--edit "PAGE: INSTRUCTION"` changes one thing on a finished page and keeps
+  the rest, with the image settings of the last run. The previous page is kept in
+  `page-history/`, and `page-edits.yaml` records the edits.
+
+### Fixed
+
+- `just gen` and `just comic` pass quoted arguments with spaces through unchanged.
+
 ### Changed
 
 - Requires pixbridge 0.2.7. Gemini and Vertex now receive up to 14 reference images

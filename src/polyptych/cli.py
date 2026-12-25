@@ -442,7 +442,10 @@ def _run_pipeline_command(
             for failure in pipeline.image_failures:
                 print(f"  - {failure}", file=sys.stderr)
             print(
-                "Re-run the same command to retry only the missing images.",
+                "Repeat --edit for the failed pages only: pages that succeeded would "
+                "be edited again."
+                if getattr(args, "edit", None)
+                else "Re-run the same command to retry only the missing images.",
                 file=sys.stderr,
             )
             return 1
@@ -1145,6 +1148,16 @@ def build_parser(
         "sheets are still drawn; add --skip-refs for a run without any image",
     )
     comic_parser.add_argument(
+        "--edit",
+        action="append",
+        default=None,
+        metavar="PAGE: INSTRUCTION",
+        help="Change one thing on a finished page and keep the rest, e.g. "
+        "--edit '6: Remove the hat from his head.' Repeatable. Runs only the edit "
+        "step unless --from is given, with the image settings of the last run "
+        "unless you pass others. The previous page is kept in page-history/.",
+    )
+    comic_parser.add_argument(
         "--from",
         dest="start",
         type=str,
@@ -1152,7 +1165,7 @@ def build_parser(
         default=None,
         help="Step to start from (default: auto, resumes from last valid output). "
         "Steps: a0 (cast), k0 (beat count), refs (sheets), k1 (beats), k2 (pages), "
-        "k3 (panels), kc (critique), prompts, images.",
+        "k3 (panels), kc (critique), prompts, images, edit (needs --edit).",
     )
     comic_parser.add_argument(
         "--to",

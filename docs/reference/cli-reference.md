@@ -110,7 +110,7 @@ Single-page infographic pipeline (`i0 → i1 → i2 → images`).
 
 ### `polyptych comic <source.md>`
 
-Comic pipeline for stories (`a0 → k0 → refs → k1 → k2 → k3 → kc → prompts → images`). See [Pipeline Architectures](../explanation/pipeline-architectures.md#comic-pipeline).
+Comic pipeline for stories (`a0 → k0 → refs → k1 → k2 → k3 → kc → prompts → images`, plus `edit` on request). See [Pipeline Architectures](../explanation/pipeline-architectures.md#comic-pipeline).
 
 - `--output-dir` / `-o` — output directory (default: `./comic_output/`).
 - `--from` / `--to` — first and last step (default `auto` / `images`).
@@ -120,6 +120,7 @@ Comic pipeline for stories (`a0 → k0 → refs → k1 → k2 → k3 → kc → 
 - `--refs-from DIR` — reuse the sheets of an earlier run. Characters, locations and props of the same name get the appearance they had there; sheets are drawn only for new ones.
 - `--ref-characters`, `--ref-locations`, `--ref-props` — comma-separated names whose sheets are drawn again; the previous sheet is kept as `.vN`.
 - `--skip-critique`, `--critique-rounds N` (default 2), `--critique-recover-coverage` — the comprehension critique `kc`; the last flag lets it re-run `k1`–`k3` to add missing story content.
+- `--edit "PAGE: INSTRUCTION"` — change one thing on a finished page and keep the rest, e.g. `--edit "6: Remove the hat from his head."` Repeatable; several instructions for one page go out in one call. Runs only the `edit` step unless `--from` is given. Uses the provider, model, size and quality recorded in `manifest.yaml`; passing any image flag or preset replaces all of them. The previous page is kept as `page-history/page-NNN.vN.*`, and `page-edits.yaml` records the edits. Needs a provider that accepts reference images.
 - `--concurrency N` — images rendered at the same time (default 1).
 - `--style PATH` — style-transfer preset. Its text goes to the image model.
 - `--skip-images` — stop after the page prompts. Add `--skip-refs` for a run without any image.
@@ -193,6 +194,7 @@ Runs the backend of the web UI (source checkout only, see
 | kc | `task-kc-critique.yaml` | Findings of the comprehension critique (its refine changes k3) |
 | prompts | `prompts/page-NNN-prompt.yaml` | Page prompt and the references attached to it |
 | images | `images/page-NNN.{ext}` | The pages |
+| edit | `page-edits.yaml`, `page-history/` | Changes to finished pages, only with `--edit` |
 
 ## Genres
 

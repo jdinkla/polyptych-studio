@@ -106,6 +106,7 @@ and the attached references are in `prompts/page-NNN-prompt.yaml`.
 
 | Problem | Fix |
 |---------|-----|
+| One small mistake on a good page (extra hand, lit candle, doubled word) | `just gen comic <source> --output-dir <dir> --edit "6: Remove the hat from his head; keep the one in his hand."`; the old page goes to `page-history/`. If the script allowed the mistake, clarify k3 too |
 | One page is bad by chance | move `images/page-NNN.*` aside, run `--from images` |
 | Staging, light, text | edit k3, move the page aside, run `--from images` |
 | A sheet is wrong | fix a0, then `--from refs --to refs --ref-characters "Name"` (or `--ref-locations`, `--ref-props`); the old sheet is kept as `.v1` |
