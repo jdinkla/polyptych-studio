@@ -15,13 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- OpenAI images no longer come out partly see-through.
 - `just gen` and `just comic` pass quoted arguments with spaces through unchanged.
 
 ### Changed
 
 - Comic script prompt (`k3`): later panels repeat what has changed for good, such as a
   candle that burned out, and close-ups of hands say whose hand is on which side.
-- Requires pixbridge 0.2.7. Gemini and Vertex now receive up to 14 reference images
+- Requires pixbridge 0.2.8. Gemini and Vertex now receive up to 14 reference images
   per request instead of 6, so crowded comic pages keep all their sheets.
 - OpenAI: `--size` is now rendered exactly as given. Sizes such as `2560x1440` or
   `3840x2160` used to be replaced by the default size of their aspect ratio. Check the

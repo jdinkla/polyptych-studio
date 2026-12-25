@@ -855,7 +855,7 @@ wheels = [
 
 [[package]]
 name = "pixbridge"
-version = "0.2.7"
+version = "0.2.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "google-genai" },
@@ -865,9 +865,9 @@ dependencies = [
     { name = "pyyaml" },
     { name = "requests" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b7/4c/9d77ed9fe318d5616dd894178ae3bb3cef23887aa836f7eb2a94b951a11c/pixbridge-0.2.7.tar.gz", hash = "sha256:5eec61a2b065b12a50d238e175ab61299a85fbbc5d88e474dda4e561ee0bbca8", size = 79067, upload-time = "2026-12-25T20:58:40.46Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/b5/4d/16e50e8ca38698bc923e648a6f16878d116fdcad3f1e453e8151f56b1665/pixbridge-0.2.8.tar.gz", hash = "sha256:e4f875c10014ed19ce18ae13267e0c55f05f34d468148746bdc9d1cee68cd523", size = 79339, upload-time = "2026-12-25T23:11:38.426Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f3/0b/30e8426c0004eeadf46e5ae4df4c960e14ba7fd8577886af5a74a9b4acba/pixbridge-0.2.7-py3-none-any.whl", hash = "sha256:2fc2c6b41c7ebef433c27cc409373f2ac65b3f14827e213fc4a793f792ae5204", size = 44972, upload-time = "2026-12-25T20:58:39.323Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/07/ecfdfb65dd5b272320b13683fbb9d0f5ba03449c03a3f59ecff9625fd09d/pixbridge-0.2.8-py3-none-any.whl", hash = "sha256:13e09cffc79fc269fae16395178d47eeb85bf2b80c6e9f6cc6d0182a163b3a2f", size = 45091, upload-time = "2026-12-25T23:11:37.2Z" },
 ]
 
 [[package]]
@@ -912,7 +912,7 @@ requires-dist = [
     { name = "google-genai", specifier = ">=1.0,<2" },
     { name = "openai", specifier = ">=2.0,<3" },
     { name = "pillow", specifier = ">=12.0,<13" },
-    { name = "pixbridge", specifier = ">=0.2.7" },
+    { name = "pixbridge", specifier = ">=0.2.8" },
     { name = "pydantic", specifier = ">=2.0,<3" },
     { name = "pyyaml", specifier = ">=6.0,<7" },
     { name = "requests", specifier = ">=2.28,<3" },
