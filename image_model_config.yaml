@@ -4,7 +4,7 @@
 
 providers:
   x_gemini: gemini-3.1-flash-image
-  gemini: gemini-3-pro-image
+  gemini: gemini-nano-banana-3
   openai: gpt-image-2.5-sunburst
   xai: grok-imagine-image-2.0
   vertex: gemini-3-pro-image

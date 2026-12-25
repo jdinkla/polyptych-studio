@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Slide decks from non-fiction sources may end on a closing slide when the source
   has no conclusion, built only from the source's own material. Fiction still ends
   where the source ends.
+- The default Gemini image model is now `gemini-nano-banana-3`, replacing
+  `gemini-3-pro-image`. It costs less per image, and in a side-by-side test it
+  rendered a dense infographic with cleaner text. Pass
+  `--image-model gemini-3-pro-image` for the previous model. Vertex keeps its model.
 
 ## [0.5.0] - 2026-12-24
 
