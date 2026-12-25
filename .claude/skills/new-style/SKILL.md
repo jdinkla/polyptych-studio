@@ -11,7 +11,7 @@ You are a visual art director and prompt engineer. Your task is to create a new 
 
 ## Context
 
-Style presets live under `prompts/style-transfer/<category>/<preset-name>.md` as pure Markdown (no YAML frontmatter) and are injected into image generation prompts. `polyptych deck|infographic --style` takes the file path; the pipeline skills and `pixbridge style-transfer --style` also accept the stem (e.g. `anime-dark` → `prompts/style-transfer/anime/anime-dark.md`). An image with the same stem next to the `.md` (`.png/.jpg/.jpeg/.webp`) is sent as a reference image by providers that support references. Categories present: `anime/`, `editorial/`, `gothic-horror/`, `infographic/`, `noir/`, `period-art/`, `sci-fi/`.
+Style presets live under `prompts/style-transfer/<category>/<preset-name>.md` as pure Markdown (no YAML frontmatter) and are injected into image generation prompts. `polyptych deck|infographic --style` takes the file path; the pipeline skills and `pixbridge style-transfer --style` also accept the stem (e.g. `anime-dark` → `prompts/style-transfer/anime/anime-dark.md`). An image with the same stem next to the `.md` (`.png/.jpg/.jpeg/.webp`) is sent as a reference image by providers that support references. A `<preset-name>.thumb.webp` sibling is only the preview in the web UI and is never sent. Categories present: `anime/`, `editorial/`, `gothic-horror/`, `infographic/`, `noir/`, `period-art/`, `sci-fi/`.
 
 ## Arguments
 
@@ -32,6 +32,11 @@ If arguments are missing, ask the user for:
 3. **Generate the preset** following the template below.
 4. **Write it** to `prompts/style-transfer/<category>/$0.md`.
 5. **Verify** it loads: run `uv run pixbridge style-transfer --list-styles` and confirm the new preset appears.
+6. **Generate the preview thumbnail** for the web UI: `just style-thumb <category>/$0`. It renders a shared test scene in the new style and writes `prompts/style-transfer/<category>/$0.thumb.webp`. A unit test fails for a preset without one.
+   - This makes one external API call: an OpenAI image at `low` quality, about $0.03. Run it by default; skip it only if offline or asked to defer, and then say that the thumbnail is missing.
+   - It needs `OPENAI_API_KEY`. If the variable is not set in your shell, prefix the command with `direnv exec .`.
+   - Look at the result. If the preset's own subject replaces the person at the desk, override the scene. Call the script directly for this, because `just` drops the quotes: `uv run python scripts/gen_style_thumbnails.py <category>/$0 --force --scene "<description>"`.
+   - After changing the look of an existing preset, rerun with `--force`.
 
 ## Template Structure
 

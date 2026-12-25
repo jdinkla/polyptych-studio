@@ -150,6 +150,11 @@ style-list:
     uv run pixbridge style-transfer --list-styles
 
 [group('image')]
+[doc("Generate the web UI preview thumbnail for a style. STYLE is '<category>/<name>' or bare name; omit for all missing. About $0.03/image (OpenAI low). --force to rebuild.")]
+style-thumb *ARGS:
+    uv run python scripts/gen_style_thumbnails.py {{ARGS}}
+
+[group('image')]
 [doc("Apply style transfer to a single image")]
 style-transfer IMAGE STYLE:
     uv run pixbridge style-transfer {{IMAGE}} --style {{STYLE}}

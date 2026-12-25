@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Web UI for the slide and infographic pipelines with a preview page for all styles
   (`just serve`, `polyptych serve`). It runs from a source checkout and is not part
   of the PyPI package.
+- `just style-thumb` generates the preview thumbnail for a style; `/new-style` runs it
+  as its last step.
 
 ### Changed
 
