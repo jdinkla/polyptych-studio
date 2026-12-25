@@ -104,6 +104,18 @@ match their sheets, that the lettering is complete and spelled correctly, that b
 tails point at the speaker, and that the light fits the time of day. The exact prompt
 and the attached references are in `prompts/page-NNN-prompt.yaml`.
 
+Then go through the pages once more in story order for what single pages do not show:
+
+- What has changed stays changed: a candle that burned out, an undone chain, a lost hat.
+- Hands: right or left where the story says so (a figure facing the reader is mirrored),
+  every hand belongs to someone, and nobody appears twice in a panel.
+- Marks and clothing stay with their owner: scars, rings, footwear.
+- In panels without faces, each balloon tail points to its speaker's side.
+
+Collect everything that is wrong with a page before you edit it, and pass it in one run
+(`--edit` can be repeated). Every edit draws the whole page again, and from the second
+one on the fine texture suffers, also in panels that were not to change.
+
 | Problem | Fix |
 |---------|-----|
 | One small mistake on a good page (extra hand, lit candle, doubled word) | `just gen comic <source> --output-dir <dir> --edit "6: Remove the hat from his head; keep the one in his hand."`; the old page goes to `page-history/`. If the script allowed the mistake, clarify k3 too |

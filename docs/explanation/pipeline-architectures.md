@@ -117,7 +117,7 @@ Images are named `infographic-vN.{ext}` where N is the variant number (1-indexed
 
 **Failed sheets hold back the pages.** A page drawn without its sheet would have to be paid for again, so the run stops before the pages. The next run draws the missing sheets and goes on.
 
-**Edit or redraw.** A redraw changes the whole page, so it can break what was right. `edit` sends the finished page back with one instruction and is the better choice for a small local mistake. An edit exists only in the image: if the script caused the mistake, correct `k3` too, or a later redraw brings it back. Staging and layout problems need a corrected script and a redraw.
+**Edit or redraw.** A redraw changes the whole page, so it can break what was right. `edit` sends the finished page back with one instruction and is the better choice for a small local mistake. The model draws the whole page again, so all changes to a page belong in one run: a second edit on top of the first visibly coarsens the texture. An edit exists only in the image: if the script caused the mistake, correct `k3` too, or a later redraw brings it back. Staging and layout problems need a corrected script and a redraw.
 
 ### Output
 

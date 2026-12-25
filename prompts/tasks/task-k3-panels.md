@@ -65,6 +65,9 @@ Each balloon has a `speaker`, a `kind`, the `text`, a `reading_order`, and a
   left and say in the `shot_description` who is on the left and who on the right.
   The image model puts the first balloon top-left, above whoever is there; if that
   is the other character, the line appears to come from the wrong mouth.
+  A close-up without faces needs the same care: say whose hand comes from which side
+  ("Anna's hand in its green sleeve from the left edge") and place each balloon on its
+  speaker's side.
 - **`placement_hint`** is a rough position ("top-left", "over the speaker",
   "lower-right") so balloons sit near their speakers and don't cover faces.
 - Keep **≤ ~3 balloons per panel**. If a beat needs more, it should have been
@@ -103,7 +106,10 @@ can be seen ("held by the chain, the oval case hanging free").
 **Everything else has to be repeated**, because every page is drawn on its own. An
 object that recurs without being on the list, or a place that has changed since an
 earlier page (a broken window, an overturned chair), needs the same short
-description in every panel that shows it.
+description in every panel that shows it. This matters most for what a location or
+reference sheet shows by default: a candle that has burned out, a chain that has been
+undone or slippers left behind come back on the next page unless each later panel says
+"the candle burnt out, no flame", "the chain hanging loose", "barefoot".
 
 **Time of day and light** follow the location's default. When a panel happens at
 another time, say so in every such panel, including what is *not* there: "cold
