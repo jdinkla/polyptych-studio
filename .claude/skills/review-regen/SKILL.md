@@ -25,6 +25,7 @@ Determine the pipeline type from files present in the directory:
 |----------|-----------------|---------------|------------|
 | **Slide** | `task4-content.yaml` exists | `slide-NN.{jpg,png}` | `--slides` |
 | **Infographic** | `task-i2-prompts.yaml` exists | `infographic-vN.{jpg,png}` | none: move the image aside (Step 6) |
+| **Comic** | `task-k3-panels.yaml` exists | `page-NNN.{jpg,png}` | none: move the page aside (see `/comic`, step 4) |
 
 Check which task YAML files exist to identify the pipeline. Report the detected type.
 

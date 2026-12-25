@@ -7,12 +7,12 @@ description: Run all text tasks of any pipeline locally (the active coding agent
 
 ## Role
 
-You run all text tasks of a pipeline locally, generating YAML outputs conforming to Pydantic schemas. Only image generation requires external APIs. This generalizes the `/infographic` skill to both pipelines.
+You run all text tasks of a pipeline locally, generating YAML outputs conforming to Pydantic schemas. Only image generation requires external APIs. This generalizes the `/infographic` skill to all pipelines.
 
 ## Arguments
 
 Parse from `$ARGUMENTS`:
-- **pipeline** (required): `slide` | `infographic`
+- **pipeline** (required): `slide` | `infographic` | `comic`
 - **source-file** (required): Path to the source markdown essay
 - **output-dir** (optional): Defaults to `generated/<source-basename>-<pipeline>`
 - **--style** (optional): Visual style preset name or path. Bare names resolve to `prompts/style-transfer/<category>/<name>.md`. Used by image prompt tasks (task7, i2) and by the design tasks (task5, i1), which align their palette and visual style with the preset.
@@ -53,6 +53,12 @@ When `--critique` is set, run the self-audit/refine pass after i2 (see the `/inf
 
 Image handoff: `just gen infographic $SOURCE --output-dir $OUTPUT_DIR --style $STYLE --image-preset openai-low --from images` (matches the `/infographic` skill default; use `gem-2k` or `openai-high` as a quality upgrade)
 
+### comic
+```
+a0 → k0 → k1 → k2 → k3 → kc
+```
+Follow the `/comic` skill, steps 1 and 2: it has the dependencies and the blind-reader critique. Image handoff: `just gen comic $SOURCE --output-dir $OUTPUT_DIR --style $STYLE --image-preset openai-comic-low --from refs --concurrency 4`
+
 ## Task Registry
 
 Reuses the complete task registry from `/run-local-task`. See that skill for the full mapping of each task to its prompt file, Pydantic model class, output file, and dependencies.
@@ -63,6 +69,7 @@ Reuses the complete task registry from `/run-local-task`. See that skill for the
 |----------|---------------------|
 | **slide** | task1→`task1-genre.yaml`, task2→`task2-analysis.yaml`, task3→`task3-structure.yaml`, task4→`task4-content.yaml`, task5→`task5-design.yaml`, task6→`task6-slides.yaml`, task7→`task7-prompts.yaml` |
 | **infographic** | i0→`task-i0-analysis.yaml`, i1→`task-i1-design.yaml`, i2→`task-i2-prompts.yaml` |
+| **comic** | a0→`task-a0-characters.yaml`, k0→`task-k0-count.yaml`, k1→`task-k1-beats.yaml`, k2→`task-k2-pages.yaml`, k3→`task-k3-panels.yaml`, kc→`task-kc-critique.yaml` |
 
 ## Process
 
@@ -80,9 +87,10 @@ Reuses the complete task registry from `/run-local-task`. See that skill for the
 
 ### Step 2: Determine Task Execution Order
 
-Both pipelines are linear — follow the sequence:
+The pipelines are linear — follow the sequence:
 - slide: task1 → task2 → ... → task7
 - infographic: i0 → i1 → i2 (then i2_critique → i2_refine when `--critique`)
+- comic: a0 → k0 → k1 → k2 → k3 → kc
 
 ### Step 3: Execute Each Text Task
 
@@ -102,7 +110,7 @@ Follow the exact process defined in the `/run-local-task` skill:
 
 1. **Read the prompt template** from `prompts/tasks/<prompt-file>.md`
 2. **Read the task implementation** from `src/polyptych/tasks/task_*.py` to understand context assembly
-3. **Read the Pydantic model** from `src/polyptych/models/slide.py` (slide tasks) or `src/polyptych/models/infographic.py` (infographic tasks) for the exact schema; use `src/polyptych/models/__init__.py` to locate re-exported classes
+3. **Read the Pydantic model** from `src/polyptych/models/slide.py` (slide tasks) or `src/polyptych/models/infographic.py` (infographic tasks) or `cast.py` / `comic.py` (comic tasks) for the exact schema; use `src/polyptych/models/__init__.py` to locate re-exported classes
 4. **Read dependency outputs** from disk (per the DAG)
 5. **Read the source essay** from the output directory
 6. **Generate YAML** conforming to the schema
@@ -116,7 +124,7 @@ Follow the exact process defined in the `/run-local-task` skill:
 After the text tasks complete, write `$OUTPUT_DIR/manifest.yaml` so review skills (`/check-status`, `/review-regen`, `/trace-prompt`) and later CLI resumes know how this directory was produced. Use the same field names as the CLI-written manifest where the concept overlaps:
 
 ```yaml
-pipeline: <internal pipeline name>        # slide | infographic
+pipeline: <internal pipeline name>        # slide | infographic | comic
 mode: local                               # marks a skill-mode run (CLI resumes derive text mode from task provenance)
 timestamp: <UTC ISO-8601>                 # date -u +%Y-%m-%dT%H:%M:%S+00:00
 git_commit: <short hash>                  # git rev-parse --short HEAD
@@ -184,7 +192,7 @@ The CLI versions of the prompt-generation tasks (task7, i2) inject `prompts/prov
 - **Validation failure**: Read the error, fix the YAML, re-validate. If it still fails after two fixes, report the error and stop; dependent tasks would build on a broken input.
 - **Missing source file**: Ask the user for the correct path.
 - **Missing dependency output**: This shouldn't happen since we execute in DAG order, but if a dependency file is missing (e.g., corrupted), report it and stop.
-- **Invalid pipeline name**: List the two valid pipeline names (`slide`, `infographic`) and ask again.
+- **Invalid pipeline name**: List the valid pipeline names (`slide`, `infographic`, `comic`) and ask again.
 
 ## Examples
 

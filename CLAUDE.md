@@ -5,21 +5,22 @@ loads it through the repository's `AGENTS.md` entrypoint.
 
 ## Project Purpose
 
-This project is an **essay-to-visuals generation system** with two independent
-pipelines — **slide** (a sectioned slide deck) and **infographic** (a
-single-page infographic) — backed by multi-provider text generation with a
-fallback chain (Gemini, OpenAI, xAI, Anthropic, Vertex AI) and multi-provider
-image generation (Gemini, OpenAI, xAI, Vertex AI via the `pixbridge` package).
+This project is an **essay-to-visuals generation system** with independent
+pipelines — **slide** (a sectioned slide deck), **infographic** (a single-page
+infographic) and **comic** (comic-book pages from a story) — backed by
+multi-provider text generation with a fallback chain (Gemini, OpenAI, xAI,
+Anthropic, Vertex AI) and multi-provider image generation (Gemini, OpenAI, xAI,
+Vertex AI via the `pixbridge` package).
 
 ## Project Structure
 
 ```
 src/
   common/                    # Shared utilities (usage logging)
-  polyptych/                 # Pipelines (slide tasks 1-7, infographic i0-i2), server/ (web UI backend)
+  polyptych/                 # Pipelines (slide tasks 1-7, infographic i0-i2, comic a0/k0-k3/kc + refs), server/ (web UI backend)
 web/                         # Web UI (React + Vite), see web/README.md
 prompts/
-  tasks/                     # Task prompt templates (task-01..task-07, task-i0..task-i2)
+  tasks/                     # Task prompt templates (task-01..task-07, task-i0..task-i2, task-a0, task-k0..task-k3, task-kc-*)
   style-transfer/            # Visual style presets (anime, editorial, gothic-horror, infographic, noir, period-art, sci-fi)
   providers/                 # Provider-specific best practices (gemini, openai, xai)
 model_config.yaml            # Per-task LLM model tier configuration
@@ -34,7 +35,7 @@ justfile                     # Common workflow shortcuts
 
 ## CLI Tool
 
-One CLI entry point: `polyptych`, with subcommands `deck` (slide), `infographic`,
+One CLI entry point: `polyptych`, with subcommands `deck` (slide), `infographic`, `comic`,
 `validate`, `clean-source`, and `serve` (web UI backend, source checkout only).
 
 For detailed subcommands, flags, pipeline task tables, environment variables,
@@ -46,6 +47,7 @@ output structure, and just targets, see **[docs/reference/cli-reference.md](docs
 uv sync                                 # Install dependencies
 uv run polyptych deck source.md         # Run full slide deck pipeline
 uv run polyptych infographic source.md  # Run infographic pipeline
+uv run polyptych comic story.md         # Run comic pipeline
 just --list                             # Show all just targets
 ```
 
@@ -71,18 +73,19 @@ Alternative: temporarily add a `[tool.uv.sources]` override
 `pixbridge = { path = "../pixbridge", editable = true }` and `uv sync`. Revert
 before committing.
 
-### Image-generation flags (common to both pipelines)
+### Image-generation flags (common to all pipelines)
 
-Both image-producing subcommands (`deck`, `infographic`) accept the same
+The image-producing subcommands (`deck`, `infographic`, `comic`) accept the same
 image-generation flag set:
 
 - `--image-preset NAME` — apply a named bundle from `image-presets.yaml`
   (provider/size/aspect-ratio/quality). Available: `gem`, `gem-2k`,
-  `gem-lite`, `openai-low`, `openai-medium`, `openai-high`, `xai`, plus the
+  `gem-lite`, `openai-low`, `openai-medium`, `openai-high`, `xai`, the portrait
+  presets `gem-comic`, `gem-comic-low`, `openai-comic`, `openai-comic-low`, plus the
   `flare-*` / `sunburst-*` presets (see "GPT Image 2.5 presets" below)
 - `--pipeline-preset NAME` — apply a named bundle from
   `pipeline-presets.yaml[<pipeline>]` (concurrency + pipeline-specific flags).
-  Examples: `slide/fast`, `infographic/critique`
+  Examples: `slide/fast`, `infographic/critique`, `comic/fast`
 - `--provider {gemini,openai,xai,vertex}` — image provider. Default `gemini`.
 - `--image-model` — override the image model; resolution: `--image-model` >
   `$POLYPTYCH_IMAGE_MODEL` (deprecated alias `$SLIDE_GEN_IMAGE_MODEL`) >
@@ -90,9 +93,9 @@ image-generation flag set:
 - `--size` — output size. OpenAI GPT Image 2 / 2.5: any `WxH` divisible by 16, aspect
   ratio in `[1:3, 3:1]`, `max(W, H) ≤ 3840`, total pixels in `[655360, 8294400]` (e.g. `1024x1024`, `1536x1024`,
   `2048x1152`). Gemini: `1K` / `2K`. Invalid sizes raise a clear error.
-- `--aspect-ratio {16:9,4:3,3:4,9:16,1:1}` — default `16:9`
+- `--aspect-ratio {16:9,4:3,3:4,9:16,1:1}` — default `16:9` (`3:4` for comic)
 - `--quality {low,medium,high,xhigh,max,auto}` — OpenAI GPT Image 2 / 2.5 only; defaults to
-  `high` for both slide and infographic
+  `high`
 - `--ref-image PATH` (repeatable) — reference image applied to every generated
   image; requires a provider that supports references (`openai`, `gemini`)
 - `--output-format {png,jpeg,webp}` / `--compression N` — OpenAI GPT Image 2 / 2.5 only
@@ -157,6 +160,7 @@ canonical files live in `.claude/skills/` and are exposed to Codex through
 | `run-local-pipeline` | `/run-local-pipeline <pipeline> <source> [output-dir] [flags]` | Run all text tasks locally (the active agent generates YAML), stopping before image generation |
 | `run-local-task` | `/run-local-task <task-name> <output-dir> [--source file]` | Execute a single task locally |
 | `infographic` | `/infographic <source-file> [style] [image-preset]` | One-shot infographic: runs i0–i2 locally (zero API cost), then images |
+| `comic` | `/comic <source-file> [--style ...] [--image-preset ...]` | Story to comic pages: script and blind-reader critique locally, then reference sheets and pages |
 
 **Inspect, review, iterate**
 
@@ -250,8 +254,10 @@ before feeding PDF-converted sources into pipelines.
   run on Gemini, OpenAI, xAI, Anthropic and Vertex models, so keep them
   model-neutral. Write calm instructions that give their reason; capitalised
   pressure words (CRITICAL, MUST, NEVER) make current models over-apply a rule.
-- A style preset's text reaches the text tasks only, never the image model.
-  Task 7 prompts therefore spell out the preset's content in concrete words.
+- In the slide and infographic pipelines a style preset's text reaches the text
+  tasks only, never the image model. Task 7 prompts therefore spell out the
+  preset's content in concrete words. The comic pipeline is the opposite: its
+  prompts are assembled in code and carry the preset's canonical block verbatim.
 - No test pins prompt wording, so a green test run says nothing about prompt
   quality. Check a template change with a local run (`/run-local-pipeline`), or
   compare old and new with `/eval-models` when the change is meant to improve

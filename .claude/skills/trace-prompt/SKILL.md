@@ -26,6 +26,7 @@ Determine the pipeline from files present:
 |----------|-------------|---------------|----------------|
 | Slide | `task4-content.yaml` | `images/slide-{NN}.{ext}` | `task7-prompts.yaml` (`slide_prompts` entry with `slide_number: N`) |
 | Infographic | `task-i2-prompts.yaml` | `images/infographic-v{N}.{ext}` | `task-i2-prompts.yaml` (`variants` entry with `variant_number: N`) |
+| Comic | `task-k3-panels.yaml` | `images/page-{NNN}.{ext}` | `prompts/page-{NNN}-prompt.yaml`, assembled from a0, k2 and k3; it also lists the attached reference sheets |
 
 The image stage builds each image from these files. CLI runs also write
 copies to `prompts/slide-{NN}-prompt.yaml` / `prompts/infographic-v{N}-prompt.yaml`;

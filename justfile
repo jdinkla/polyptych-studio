@@ -7,7 +7,8 @@
 #       --image-preset openai-low
 #
 # Available image presets:    gem, gem-2k, gem-lite, openai-low, openai-medium,
-#                             openai-high, xai, flare-*, sunburst-*
+#                             openai-high, gem-comic, gem-comic-low, openai-comic,
+#                             openai-comic-low, xai, flare-*, sunburst-*
 # Available pipeline presets: see pipeline-presets.yaml
 
 # --- Dev ---
@@ -118,7 +119,7 @@ web-check:
 # --- Generation (use --image-preset / --pipeline-preset for flag bundles) ---
 
 [group('gen')]
-[doc("Run a pipeline (slide or infographic). Example: just gen infographic sources/x.md --output-dir generated/x --image-preset openai-low")]
+[doc("Run a pipeline (deck, infographic or comic). Example: just gen infographic sources/x.md --output-dir generated/x --image-preset openai-low")]
 gen PIPELINE +ARGS:
     uv run polyptych {{PIPELINE}} {{ARGS}}
 
@@ -131,6 +132,11 @@ deck +ARGS:
 [doc("Run the infographic pipeline (passthrough to `polyptych infographic`)")]
 infographic +ARGS:
     uv run polyptych infographic {{ARGS}}
+
+[group('gen')]
+[doc("Run the comic pipeline (passthrough to `polyptych comic`)")]
+comic +ARGS:
+    uv run polyptych comic {{ARGS}}
 
 # --- Image generation (pixbridge CLI) ---
 

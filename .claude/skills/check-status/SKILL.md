@@ -52,6 +52,7 @@ Determine the pipeline type from which files are present:
 |----------|-----------------|---------------|
 | **Slide** | `task1-genre.yaml` or `task4-content.yaml` | `slide-NN.{jpg,png}` |
 | **Infographic** | `task-i0-analysis.yaml` or `task-i1-design.yaml` | `infographic-vN.{jpg,png}` |
+| **Comic** | `task-a0-characters.yaml` or `task-k1-beats.yaml` | `page-NNN.{jpg,png}`, sheets in `references/` |
 
 Count images in `$ARGUMENTS/images/` and prompt files in `$ARGUMENTS/prompts/`. Only CLI runs write `prompts/` (per-slide or per-variant copies); local runs keep the prompts in `task7-prompts.yaml` / `task-i2-prompts.yaml` alone, which is also what the image stage reads, so an empty `prompts/` is not a gap.
 

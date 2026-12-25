@@ -1,7 +1,7 @@
 # Contributing to Polyptych Studio
 
 Thanks for your interest in contributing. This project is an essay-to-visuals
-generation system with two independent pipelines (slide deck and infographic)
+generation system with independent pipelines (slide deck, infographic and comic)
 on top of a multi-provider text/image core. Contributions that keep the
 pipelines and provider surface consistent are especially welcome.
 
@@ -49,7 +49,7 @@ just test-integration    # opt-in, requires API keys, costs money
 
 ## Reporting bugs
 
-Open an issue with a minimal reproduction: the pipeline (`deck` / `infographic`),
+Open an issue with a minimal reproduction: the pipeline (`deck` / `infographic` / `comic`),
 the source text, the resolved `manifest.yaml`, and the full error. Please redact
 API keys.
 

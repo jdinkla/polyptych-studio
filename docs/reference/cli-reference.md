@@ -1,9 +1,10 @@
 # CLI & Pipeline Reference
 
-`polyptych` turns a source text into visual media. Two pipelines ship:
+`polyptych` turns a source text into visual media. These pipelines ship:
 
 - **slide** (subcommand `deck`) — a sectioned slide deck from an essay (tasks `task1`…`task7`, then images).
 - **infographic** (subcommand `infographic`) — a single-page infographic (tasks `i0`, `i1`, `i2`, then images).
+- **comic** (subcommand `comic`) — comic-book pages from a story (tasks `a0`, `k0`…`k3`, `kc`, plus reference sheets and page images).
 
 Plus utility subcommands: `validate`, `clean-source`, `serve`.
 
@@ -33,11 +34,11 @@ Image generation runs through the `pixbridge` PyPI package and uses the same pro
 
 ### Common image-generation flags
 
-Both image-producing subcommands (`deck`, `infographic`) accept the same image flags. Per-subcommand lists below call out only the flags that are pipeline-specific.
+The image-producing subcommands (`deck`, `infographic`, `comic`) accept the same image flags. Per-subcommand lists below call out only the flags that are pipeline-specific.
 
 #### Presets (recommended)
 
-- `--image-preset NAME` — apply a named bundle from `image-presets.yaml` at the repo root (provider/size/aspect-ratio/quality, reusable across both pipelines). Bundled presets: `gem`, `gem-2k`, `gem-lite`, `openai-low`, `openai-medium`, `openai-high`, `xai`, plus the `flare-*` / `sunburst-*` presets (see [GPT Image 2.5 presets](#gpt-image-25-presets)). Unknown names get a "did you mean" suggestion.
+- `--image-preset NAME` — apply a named bundle from `image-presets.yaml` at the repo root (provider/size/aspect-ratio/quality, reusable across pipelines). Bundled presets: `gem`, `gem-2k`, `gem-lite`, `openai-low`, `openai-medium`, `openai-high`, `gem-comic`, `gem-comic-low`, `openai-comic`, `openai-comic-low`, `xai`, plus the `flare-*` / `sunburst-*` presets (see [GPT Image 2.5 presets](#gpt-image-25-presets)). Unknown names get a "did you mean" suggestion.
 - `--pipeline-preset NAME` — apply a named bundle from `pipeline-presets.yaml[<pipeline>]` (concurrency + pipeline-specific behavior, scoped per pipeline). Examples: `slide/fast` (concurrent image generation), `infographic/critique` (enable the i2 critique loop). See the YAML for the full list.
 
 **Resolution order** (highest wins): explicit CLI flag > `--pipeline-preset` > `--image-preset` > per-pipeline default > built-in. Non-boolean preset values apply whenever the user did not pass the flag explicitly. Boolean preset values are additive only — they can enable a flag, never disable one the user passed.
@@ -47,8 +48,8 @@ Both image-producing subcommands (`deck`, `infographic`) accept the same image f
 - `--provider {gemini,openai,xai,vertex}` / `-p` — image generation provider. Per-pipeline default `gemini` when neither preset nor explicit flag sets it.
 - `--image-model` — override image model. Resolution: `--image-model` > `$POLYPTYCH_IMAGE_MODEL` (deprecated alias `$SLIDE_GEN_IMAGE_MODEL`) > `image_model_config.yaml` > provider built-in.
 - `--size` / `-s` — output image size. For OpenAI GPT Image 2 / 2.5: any `WxH` where both dimensions are divisible by 16, the aspect ratio is within `[1:3, 3:1]`, and `max(W, H) ≤ 3840`, total pixels in `[655360, 8294400]`. Recommended values: `1024x1024`, `1024x1536`, `1536x1024`, `2048x1152` (true 16:9), `2560x1440`, `3840x2160`. Invalid sizes raise a clear error rather than being silently rewritten. For Gemini: `1K`, `2K`.
-- `--aspect-ratio {16:9,4:3,3:4,9:16,1:1}` / `-a` — default `16:9`.
-- `--quality {low,medium,high,xhigh,max,auto}` / `-q` — OpenAI GPT Image 2 / 2.5 only. When omitted, defaults to `high` for both `deck` and `infographic`.
+- `--aspect-ratio {16:9,4:3,3:4,9:16,1:1}` / `-a` — default `16:9` (`3:4` for `comic`).
+- `--quality {low,medium,high,xhigh,max,auto}` / `-q` — OpenAI GPT Image 2 / 2.5 only. When omitted, defaults to `high`.
 - `--ref-image PATH` *(repeatable)* — reference image applied to every generated image (brand asset, source chart, exemplar). Requires a provider that supports reference images (`openai` GPT Image 2 / 2.5, `gemini`); other providers raise an error if refs are passed.
 - `--output-format {png,jpeg,webp}` — OpenAI GPT Image 2 / 2.5 only; other providers always emit PNG. Default `png`.
 - `--compression N` — compression level 0-100 for `--output-format jpeg|webp`. OpenAI GPT Image 2 / 2.5 only.
@@ -107,13 +108,30 @@ Single-page infographic pipeline (`i0 → i1 → i2 → images`).
 - `--critique-rounds N` — number of critique-refine iterations (default 1, requires `--critique`); refinement is skipped early when a round finds no critical/important issues.
 - All common image and text flags above.
 
+### `polyptych comic <source.md>`
+
+Comic pipeline for stories (`a0 → k0 → refs → k1 → k2 → k3 → kc → prompts → images`). See [Pipeline Architectures](../explanation/pipeline-architectures.md#comic-pipeline).
+
+- `--output-dir` / `-o` — output directory (default: `./comic_output/`).
+- `--from` / `--to` — first and last step (default `auto` / `images`).
+- `--force` — regenerate the first step and everything that depends on it. Without it, valid outputs and existing pages are kept.
+- `--target-beats N` / `-t` — number of beats to adapt; replaces the `k0` estimate.
+- `--skip-refs` — draw no reference sheets. Existing ones are still used.
+- `--refs-from DIR` — reuse the sheets of an earlier run. Characters, locations and props of the same name get the appearance they had there; sheets are drawn only for new ones.
+- `--ref-characters`, `--ref-locations`, `--ref-props` — comma-separated names whose sheets are drawn again; the previous sheet is kept as `.vN`.
+- `--skip-critique`, `--critique-rounds N` (default 2), `--critique-recover-coverage` — the comprehension critique `kc`; the last flag lets it re-run `k1`–`k3` to add missing story content.
+- `--concurrency N` — images rendered at the same time (default 1).
+- `--style PATH` — style-transfer preset. Its text goes to the image model.
+- `--skip-images` — stop after the page prompts. Add `--skip-refs` for a run without any image.
+- All common image and text flags above.
+
 ### `polyptych validate <output_dir> [task_name]`
 
-Validate task YAML outputs against their Pydantic schemas. Detects the pipeline (slide or infographic) from the files present.
+Validate task YAML outputs against their Pydantic schemas. Detects the pipeline from the files present.
 
 - `task_name` — validate a single task (e.g. `task1`, `i2`). If omitted, validates all present outputs.
 - `--json` — output results as JSON (includes cross-task findings under `cross_task`).
-- **Cross-task checks** (slide pipeline; run automatically when 2+ task files are present, never for a single file): dangling `scene_beat_id` references (task4 → task2), slide-number mismatches across task3/task4/task6/task7, `source_paragraph(s)` beyond the source's paragraph count (when `source.md` is in the output dir), task3 `source_section` values matching no task2 section id/title, arc peaks/nadir pointing at nonexistent slides — all errors (exit 1). Soft content rules in task6 (headline > 8 words, quote > 25 words, callout > 25 words) are warnings and don't affect the exit code.
+- **Cross-task checks** (slide pipeline; run automatically when 2+ task files are present, never for a single file): dangling `scene_beat_id` references (task4 → task2), slide-number mismatches across task3/task4/task6/task7, `source_paragraph(s)` beyond the source's paragraph count (when `source.md` is in the output dir), task3 `source_section` values matching no task2 section id/title, arc peaks/nadir pointing at nonexistent slides — all errors (exit 1). Soft content rules in task6 (headline > 8 words, quote > 25 words, callout > 25 words) are warnings and don't affect the exit code. For the comic pipeline: beat numbering, `paragraph_refs` and `beat_ref` that point nowhere, panels planned in k2 but not scripted in k3 or the reverse (errors); uncovered beats and sequences, names that a0 does not know, and balloons, panels or pages over the limits (warnings).
 
 ### `polyptych clean-source <input_file>`
 
@@ -161,6 +179,20 @@ Runs the backend of the web UI (source checkout only, see
 | i2 | `task-i2-prompts.yaml` | Image prompts (N variants) |
 | i2_critique / i2_refine | `task-i2-N-critique.yaml` | Critique-refine loop for i2 prompts (opt-in via `--critique`) |
 | images | (pipeline) | Generate infographic images |
+
+### Comic pipeline
+
+| Step | Output file | Purpose |
+|------|-------------|---------|
+| a0 | `task-a0-characters.yaml` | Characters, locations and props with their appearance |
+| k0 | `task-k0-count.yaml` | Number of beats and the sequences to cover |
+| refs | `task-refs-references.yaml` | Reference sheets, in `references/` |
+| k1 | `task-k1-beats.yaml` | Beats with dialogue |
+| k2 | `task-k2-pages.yaml` | Pages and panels |
+| k3 | `task-k3-panels.yaml` | Art and lettering per panel |
+| kc | `task-kc-critique.yaml` | Findings of the comprehension critique (its refine changes k3) |
+| prompts | `prompts/page-NNN-prompt.yaml` | Page prompt and the references attached to it |
+| images | `images/page-NNN.{ext}` | The pages |
 
 ## Genres
 

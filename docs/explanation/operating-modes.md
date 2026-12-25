@@ -56,8 +56,8 @@ The Python CLI is the larger surface. Skills are a curated layer over the workfl
 
 | Capability | Python CLI | Skill |
 |---|---|---|
-| Run a pipeline | `polyptych {deck,infographic}` | `/run-pipeline`, `/infographic` |
-| Run text tasks locally (active agent as LLM) | — | `/run-local-pipeline`, `/run-local-task`, `/infographic` |
+| Run a pipeline | `polyptych {deck,infographic,comic}` | `/run-pipeline`, `/infographic`, `/comic` |
+| Run text tasks locally (active agent as LLM) | — | `/run-local-pipeline`, `/run-local-task`, `/infographic`, `/comic` |
 | Resume from a step | `--from <step>` | `/run-pipeline --from <step>` |
 | Validate task YAML | `polyptych validate` | used internally by skills |
 | Clean PDF source | `polyptych clean-source` | `/clean-source` |

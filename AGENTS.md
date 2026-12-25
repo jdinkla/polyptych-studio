@@ -9,7 +9,7 @@ Code and Codex can use the same maintained guidance.
 
 - Repository skills are exposed under `.agents/skills/` and share their source
   with `.claude/skills/`. In Codex, invoke them as `$run-pipeline`,
-  `$run-local-pipeline`, `$run-local-task`, `$infographic`, `$check-status`,
+  `$run-local-pipeline`, `$run-local-task`, `$infographic`, `$comic`, `$check-status`,
   `$review-regen`, `$trace-prompt`, `$edit-output`, `$clean-source`,
   `$suggest-style`, `$new-style`, `$qa-test`, or `$check-models`.
 - A slash-prefixed skill name in shared documentation means the same workflow;

@@ -14,7 +14,7 @@ You handle auto-resume, provider selection, and post-run status reporting.
 ## Arguments
 
 Parse from `$ARGUMENTS`:
-- **pipeline**: `deck` or `infographic`. Accept `slide` as a synonym for `deck` (other skills name the slide pipeline `slide`); the CLI subcommand is `deck`.
+- **pipeline**: `deck`, `infographic` or `comic`. Accept `slide` as a synonym for `deck` (other skills name the slide pipeline `slide`); the CLI subcommand is `deck`.
 - **source**: path to source markdown file
 - **output-dir**: path to output directory
 - **--provider** (optional): openai, gemini, xai, vertex. Without it, use `--image-preset openai-low` (the project default for real runs, see CLAUDE.md "Default providers")
@@ -48,7 +48,8 @@ the starting step from both validation and the requested outcome:
   and `pipeline_infographic.py`): the infographic image stage always skips
   variants whose image exists; the deck image stage skips existing slides only
   in concurrent mode (`--pipeline-preset fast` or `--concurrent`, unless
-  `--force`), and without concurrency regenerates every selected slide.
+  `--force`), and without concurrency regenerates every selected slide. The comic
+  image stage skips pages whose image exists, unless `--from images --force`.
 - If the requested outputs already exist, report completion without rerunning
   the pipeline. Determine expected images from the final prompt output and any
   requested slide/variant selection; a null `next_step` alone is insufficient.
@@ -79,6 +80,8 @@ just gen <pipeline> <SOURCE> --output-dir <OUT> [--style <STYLE>] \
 | `gem` | gemini, 1K, 16:9 | slide decks, quick iterations |
 | `gem-2k` | gemini, 2K, 16:9 | infographic (text legibility) |
 | `gem-lite` | gemini, 1K, 16:9, `gemini-3.1-flash-lite-image` | cheapest/fastest Gemini; 1K only |
+| `openai-comic-low`, `openai-comic` | openai, 1024x1536, low / high | comic pages, draft / final |
+| `gem-comic-low`, `gem-comic` | gemini, 1K / 2K, 3:4 | comic pages, draft / final |
 | `xai` | xai, 16:9 | xAI experiments |
 | `flare-{low,medium,high,xhigh,max}` | openai, `gpt-image-2.5-flare`, 1536x1024, named quality | GPT Image 2.5 Flare, model pinned explicitly |
 | `sunburst-{low,medium,high,xhigh,max}` | openai, `gpt-image-2.5-sunburst`, 1536x1024, named quality | GPT Image 2.5 Sunburst, model pinned explicitly |
@@ -93,6 +96,9 @@ The `openai-*` presets set no model and follow `image_model_config.yaml`
 |----------|--------|--------------|
 | slide | `fast` | concurrent=10, producers=5 |
 | infographic | `critique` | critique=true (one round; pass --critique-rounds N for more) |
+| comic | `fast` | four images at a time |
+| comic | `draft` | no reference sheets, no critique, four at a time |
+| comic | `no-refs`, `refs-only` | skip the sheets / stop after them |
 
 ### Step 3: Default Picker (provider → image preset)
 
@@ -103,6 +109,7 @@ from the user wins over this table.
 |----------|-------------------------------|-----------------|--------------|-----------------|
 | deck | `--image-preset openai-low --pipeline-preset fast` | `--image-preset gem --pipeline-preset fast` | `--image-preset xai` | `--provider vertex` (no preset) |
 | infographic | `--image-preset openai-low` | `--image-preset gem-2k` | `--image-preset xai` | `--provider vertex` (no preset) |
+| comic | `--image-preset openai-comic-low --pipeline-preset fast` | `--image-preset gem-comic --pipeline-preset fast` | `--provider xai` (no reference sheets) | `--provider vertex` |
 
 For a quality upgrade on OpenAI, `openai-high` suits text-heavy slides and
 infographics.

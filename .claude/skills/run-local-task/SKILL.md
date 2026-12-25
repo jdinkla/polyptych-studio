@@ -83,7 +83,8 @@ If a dependency is missing, report it and stop — the task can't run without it
 ### Step 5: Read the Pydantic Model
 
 Read the model class definition from `src/polyptych/models/slide.py` for slide
-tasks or `src/polyptych/models/infographic.py` for infographic tasks.
+tasks, `src/polyptych/models/infographic.py` for infographic tasks, and `cast.py` (a0)
+or `comic.py` (k0 to kc) for comic tasks.
 `src/polyptych/models/__init__.py` re-exports the public classes; follow the
 import to the defining module when locating a schema. Inspect:
 - Required fields and their types
@@ -207,6 +208,7 @@ After saving, report:
 - `i0` — Content analysis
 - `i1` — Design specification
 - `i2` — Image prompt generation
+- `a0`, `k0`–`k3` — the comic script (the `kc` critique needs an isolated subagent, see the `/comic` skill)
 - `i2_critique` / `i2_refine` — the infographic prompt self-audit (no output file of their own; the refine step fixes `task-i2-prompts.yaml` in place, see the `/infographic` skill, Step 4.5)
 
 **Tasks that are harder locally** (require deep analysis, long-form reasoning):

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Comic pipeline: `polyptych comic story.md` adapts a story into comic-book pages
+  with panels, balloons, captions and sound effects. It draws a reference sheet for
+  every character, location and key object, and has the script read by a blind reader
+  before the pages are rendered. Also in the web UI, and as the `/comic` skill.
+- Image presets `openai-comic`, `openai-comic-low`, `gem-comic` and `gem-comic-low`
+  for portrait pages, and `comic` pipeline presets.
+- `polyptych validate` checks the comic's task files against each other.
+- `polyptych.ext` exports the comic pipeline, its cast extraction (`run_task_a0`) and
+  `build_style_block`. A downstream package that registers its own `comic` subcommand
+  or tasks named `a0`, `k0` to `k3` or `kc*` has to drop them when it upgrades.
+
 ## [0.6.0] - 2026-12-25
 
 ### Added

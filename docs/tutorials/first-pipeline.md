@@ -149,7 +149,7 @@ Most pipeline operations have `just` targets that save typing. Check the [CLI Re
 
 ## What's Next
 
-- **[CLI Reference](../reference/cli-reference.md)** — full command documentation for both pipelines
+- **[CLI Reference](../reference/cli-reference.md)** — full command documentation for all pipelines
 - **[Write Style Prompts](../how-to/write-style-prompts.md)** — create custom visual styles
 - **[Resume a Pipeline](../how-to/resume-pipeline.md)** — resume interrupted runs or regenerate specific items
 - **[System Overview](../explanation/system-overview.md)** — understand the slide pipeline architecture

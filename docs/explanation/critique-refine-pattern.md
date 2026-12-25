@@ -2,7 +2,7 @@
 
 The critique/refine pattern separates generation from validation by running a structured audit after a generation step. A fast model generates content, a thinking model critiques it against the upstream material, and a fast model applies targeted fixes. This catches errors that single-pass generation misses — dropped content, visual inconsistencies, text-density problems — without requiring expensive models for the initial generation.
 
-In the shipped pipelines this pattern is used in one place: the infographic pipeline's optional **i2 critique loop**, enabled with `--critique` (off by default).
+The infographic pipeline uses it as the optional **i2 critique loop**, enabled with `--critique` (off by default); this page describes that loop. The comic pipeline has a variant of its own, `kc`, that is on by default: see [Pipeline Architectures](pipeline-architectures.md#comic-pipeline).
 
 ## Loop Structure
 

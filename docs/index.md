@@ -2,7 +2,7 @@
 
 This project's documentation is organized using the [Diátaxis framework](https://diataxis.fr/) into four categories: tutorials, how-to guides, reference, and explanation.
 
-Polyptych ships two pipelines: a **slide** deck pipeline (subcommand `deck`) and a single-page **infographic** pipeline (subcommand `infographic`).
+Polyptych ships a **slide** deck pipeline (subcommand `deck`), a single-page **infographic** pipeline (subcommand `infographic`) and a **comic** pipeline for stories (subcommand `comic`).
 
 ## Tutorials
 
@@ -32,7 +32,7 @@ Understanding-oriented discussion of architecture and design decisions.
 
 - [Operating Modes](explanation/operating-modes.md) — Python CLI vs Claude Code/Codex skills, and when to use which
 - [System Overview](explanation/system-overview.md) — slide pipeline architecture
-- [Pipeline Architectures](explanation/pipeline-architectures.md) — infographic pipeline internals and shared infrastructure
+- [Pipeline Architectures](explanation/pipeline-architectures.md) — infographic and comic pipeline internals and shared infrastructure
 - [Task Decomposition](explanation/task-decomposition.md) — slide pipeline tasks 1–7
-- [Critique/Refine Pattern](explanation/critique-refine-pattern.md) — the infographic critique loop and how the pattern works
+- [Critique/Refine Pattern](explanation/critique-refine-pattern.md) — the infographic and comic critique loops and how the pattern works
 - [Multi-Agent Patterns](explanation/multi-agent-patterns.md) — the pipelines viewed through multi-agent pattern lenses

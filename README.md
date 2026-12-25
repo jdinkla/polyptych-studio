@@ -2,9 +2,9 @@
 
 ![Polyptych Studio — turn one essay into many coordinated visual panels](docs/assets/polyptych-studio.png)
 
-Turn a source essay (markdown) into visual media. Polyptych Studio ships two
-fully independent pipelines — a **slide deck** generator and a **single-page
-infographic** generator — built on multi-provider text generation (Gemini,
+Turn a source essay (markdown) into visual media. Polyptych Studio ships
+independent pipelines — a **slide deck** generator, a **single-page infographic**
+generator and a **comic** generator — built on multi-provider text generation (Gemini,
 OpenAI, xAI, Anthropic, Vertex AI) and multi-provider image generation (Gemini,
 OpenAI, xAI, Vertex AI via [`pixbridge`](https://pypi.org/project/pixbridge/)).
 
@@ -18,9 +18,12 @@ Each pipeline takes a source essay (markdown) and produces a different kind of v
 |----------|---------|--------|----------|
 | **Slide** | `polyptych deck` | Presentation deck (10–30 slides with images) | Essay-to-slides conversion |
 | **Infographic** | `polyptych infographic` | Single-page infographic(s), N variants | Quick visual summary of key data |
+| **Comic** | `polyptych comic` | Comic-book pages with panels and lettering | Adapting a short story |
 
-Both run unattended end-to-end: the LLM text tasks (slide: `task1`→`task7`;
-infographic: `i0`→`i2`) run first, then image generation.
+They run unattended end-to-end: the LLM text tasks (slide: `task1`→`task7`;
+infographic: `i0`→`i2`; comic: `a0`, `k0`→`k3`, `kc`) and the image generation. The
+comic also draws a reference sheet for every character, place and key object, so
+that they look the same on every page.
 
 ![How Polyptych Studio works: two pipelines, a model-agnostic multi-provider core, and the essay-to-image task flow](docs/assets/polyptych-studio-explainer.png)
 
@@ -73,6 +76,10 @@ uv run polyptych infographic examples/scene.md -o generated/my-infographic
 
 # Slide deck
 uv run polyptych deck examples/scene.md -o generated/my-slides
+
+# Comic pages
+uv run polyptych comic examples/scene.md -o generated/my-comic \
+    --style prompts/style-transfer/noir/cinematic-illustrative-noir.md
 ```
 
 ### With style presets
@@ -126,7 +133,7 @@ The system can be driven two ways:
   scripts, CI, batch runs, and reproducible pipelines.
 - **Agent skills** — inside Claude Code, use slash commands such as
   `/run-pipeline`; inside Codex, invoke the same repository workflows as
-  `$run-pipeline`, `$run-local-pipeline`, `$infographic`, `$review-regen`, or
+  `$run-pipeline`, `$run-local-pipeline`, `$infographic`, `$comic`, `$review-regen`, or
   `$edit-output`. Best for exploration, guided iteration, and running text tasks
   with the active coding agent as the LLM (zero external API cost for text).
   The shared skill list is in [CLAUDE.md](CLAUDE.md), with Codex-specific entry
@@ -149,11 +156,11 @@ edits to secrets-bearing `.env*` files and format changed Python files.
 src/
   common/                    # Shared utilities (usage logging)
   polyptych/                 # Pipelines, CLI, models, tasks
-    pipeline.py              # Pipeline orchestration (slide + infographic mixins)
+    pipeline.py              # Pipeline orchestration (one mixin per pipeline)
     cli.py                   # polyptych CLI
-    models/                  # Pydantic schemas (slide.py, infographic.py)
+    models/                  # Pydantic schemas (slide.py, infographic.py, cast.py, comic.py)
     server/                  # FastAPI backend of the web UI
-    tasks/                   # Task implementations (task_01..task_07, task_i0..task_i2)
+    tasks/                   # Task implementations (task_01..task_07, task_i*, task_a0, task_k*, task_refs)
 prompts/
   tasks/                     # Task prompt templates
   style-transfer/            # Visual style presets

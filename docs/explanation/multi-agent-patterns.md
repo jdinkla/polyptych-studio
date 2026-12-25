@@ -6,7 +6,7 @@ An analysis of this system's architecture through the lens of [Google's multi-ag
 
 | ADK Pattern | Present? | Where |
 |---|---|---|
-| Sequential Pipeline | Yes (primary) | Both pipelines |
+| Sequential Pipeline | Yes (primary) | All pipelines |
 | Coordinator / Dispatcher | Yes | CLI dispatch, provider routing, genre routing |
 | Hierarchical Decomposition | Yes | SlidePipeline → task functions → provider calls |
 | Generator and Critic | Yes | Infographic i2 critique loop (opt-in) |
