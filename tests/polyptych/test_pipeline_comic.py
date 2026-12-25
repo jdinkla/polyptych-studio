@@ -995,6 +995,26 @@ class TestReferenceSheets:
         assert "Image 1: character sheet of Alice" in data["full_prompt"]
         assert "Image 2: view of the location Office" in data["full_prompt"]
 
+    def test_sheets_are_found_after_the_output_dir_moved(
+        self, tmp_path, source_text, comic_model_config, mock_client
+    ):
+        pipeline = self._pipeline(
+            tmp_path, source_text, comic_model_config, mock_client
+        )
+        _run_with_refs(pipeline, MockImageClient(), to_step="prompts")
+        moved = tmp_path / "moved"
+        pipeline.output_dir.rename(moved)
+        pipeline.output_dir = moved
+        _run_with_refs(
+            pipeline, MockImageClient(), from_step="prompts", to_step="prompts"
+        )
+
+        data = yaml.safe_load((moved / "prompts" / "page-001-prompt.yaml").read_text())
+        assert data["reference_images"] == [
+            str(moved / "references" / "ref-alice.png"),
+            str(moved / "references" / "ref-office.png"),
+        ]
+
     def test_prop_gets_a_sheet_and_reaches_its_pages(
         self, tmp_path, source_text, comic_model_config, mock_client
     ):

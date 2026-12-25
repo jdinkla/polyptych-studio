@@ -348,20 +348,26 @@ class SlidePipelineComicMixin(ComicCritiqueMixin, PipelineMixin):
         """
         references: list[tuple[str, str]] = []
         if refs_output is not None:
-            sheets = {
-                (r.subject_type, r.subject_name.lower()): r.image_path
-                for r in refs_output.references
-                if not r.failed and r.image_path and Path(r.image_path).exists()
-            }
+            sheets: dict[tuple[str, str], str] = {}
+            for ref in refs_output.references:
+                if ref.failed or not ref.image_path:
+                    continue
+                # The recorded path depends on the working directory of the run that
+                # drew the sheet, so look in this output directory first.
+                recorded = Path(ref.image_path)
+                for path in (self.output_dir / "references" / recorded.name, recorded):
+                    if path.exists():
+                        sheets[(ref.subject_type, ref.subject_name.lower())] = str(path)
+                        break
             for kind, what, names in (
                 ("character", "character sheet of", characters),
                 ("item", "views of the prop", props),
                 ("place", "view of the location", locations),
             ):
                 for name in names:
-                    path = sheets.get((kind, name.lower()))
-                    if path:
-                        references.append((f"{what} {name}", path))
+                    sheet = sheets.get((kind, name.lower()))
+                    if sheet:
+                        references.append((f"{what} {name}", sheet))
         references.extend(
             ("general style reference", str(p)) for p in self._image_ref_paths
         )
