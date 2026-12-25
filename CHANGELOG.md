@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-25
+
 ### Added
 
 - 73 more visual style presets under `prompts/style-transfer/`, 79 in total, with
