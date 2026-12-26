@@ -80,13 +80,14 @@ just gen <pipeline> <SOURCE> --output-dir <OUT> [--style <STYLE>] \
 | `gem` | gemini, 1K, 16:9 | slide decks, quick iterations |
 | `gem-2k` | gemini, 2K, 16:9 | infographic (text legibility) |
 | `gem-lite` | gemini, 1K, 16:9, `gemini-3.1-flash-lite-image` | cheapest/fastest Gemini; 1K only |
-| `openai-comic-low`, `openai-comic` | openai, 1024x1536, low / high | comic pages, draft / final |
+| `openai-comic-low` | openai, `gpt-image-2.6-sunburst`, 1024x1536, low | comic pages, draft and final |
+| `openai-comic` | openai, 1024x1536, high | comic pages; sharper, but with a fine woven texture |
 | `gem-comic-low`, `gem-comic` | gemini, 1K / 2K, 3:4 | comic pages, draft / final |
 | `xai` | xai, 16:9 | xAI experiments |
 | `flare-{low,medium,high,xhigh,max}` | openai, `gpt-image-2.5-flare`, 1536x1024, named quality | GPT Image 2.5 Flare, model pinned explicitly |
 | `sunburst-{low,medium,high,xhigh,max}` | openai, `gpt-image-2.5-sunburst`, 1536x1024, named quality | GPT Image 2.5 Sunburst, model pinned explicitly |
 
-The `openai-*` presets set no model and follow `image_model_config.yaml`
+Except for `openai-comic-low`, the `openai-*` presets set no model and follow `image_model_config.yaml`
 (currently `gpt-image-2.5-sunburst`). `xhigh` and `max` need GPT Image 2.5.
 `image-presets.yaml` is the authority; read it if a name here does not resolve.
 

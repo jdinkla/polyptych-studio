@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The image preset `openai-comic-low` draws with `gpt-image-2.6-sunburst`, which keeps
+  characters and props more consistent than 2.5 at `low`. A page costs about four times as
+  much. Pass `--image-model gpt-image-2.5-sunburst` for the old model.
 - Comic page prompts forbid the even, woven texture that image models tend to lay over
   skin, walls and sky. Styles that name such a texture, for example halftone,
   hatching or canvas, do not get the ban.

@@ -16,8 +16,9 @@ the images.
 - **--style**: preset name or path. A bare name resolves to
   `prompts/style-transfer/*/<name>.md`. Without it, use `/suggest-style`'s
   criteria to pick a preset whose period and mood fit the story, and say which.
-- **--image-preset**: default `openai-comic-low` (draft). `openai-comic` and
-  `gem-comic` are the quality versions.
+- **--image-preset**: default `openai-comic-low` (GPT Image 2.6 Sunburst), good for
+  final pages too. `openai-comic` is sharper but covers skin and walls with a fine woven
+  texture. `gem-comic` gives larger pages and a brighter look.
 - **--output-dir**: default `generated/<source-basename>-comic`. If that folder has
   content, resume it or use a fresh sibling (`-v2`); do not overwrite images.
 - **--beats N**: replaces k0's estimate of the number of beats.
@@ -122,4 +123,4 @@ one on the fine texture suffers, also in panels that were not to change.
 | One page is bad by chance | move `images/page-NNN.*` aside, run `--from images` |
 | Staging, light, text | edit k3, move the page aside, run `--from images` |
 | A sheet is wrong | fix a0, then `--from refs --to refs --ref-characters "Name"` (or `--ref-locations`, `--ref-props`); the old sheet is kept as `.v1` |
-| A better rendering of everything | fresh folder with the task files, `--refs-from <old dir>` or new sheets, `openai-comic` |
+| A better rendering of everything | fresh folder with the task files, `--refs-from <old dir>` or new sheets, `gem-comic` or another style |
