@@ -15,6 +15,7 @@ finished pages on request (see :mod:`.pipeline_comic_edit`).
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 from typing import cast
 
@@ -82,6 +83,32 @@ _COMIC_NEGATIVES = [
     "panel numbers",
     "page labels",
 ]
+
+# Image models tend to lay an even weave of fine strokes over skin, walls and sky.
+# Naming the pattern keeps it away; a calmer style text alone does not. It works best
+# as the last words of the prompt and without exceptions, so a style that is drawn in
+# such a texture does not get it at all.
+_SURFACE_RULES = (
+    "Surface constraints: no woven, canvas or cross-hatched pattern over the page, no "
+    "cellular texture, no webbing, no repeating pattern of dots or short strokes. Skin, "
+    "walls and night sky are smooth, quiet painted areas."
+)
+_TEXTURED_STYLE = re.compile(
+    r"half-?tone|ben[- ]day|screen-?tone|stippl|\b(?:cross-?|micro-)?hatch(?:ing|ed)?\b"
+    r"|\bweave\b|canvas (?:tooth|texture|grain)",
+    re.IGNORECASE,
+)
+
+
+def _surface_rules(style_block: list[str]) -> list[str]:
+    """The ban on an even surface pattern, unless the style is drawn in one.
+
+    A style that names such a texture only to rule it out misses the ban as well.
+    That is the harmless mistake: the other one would strip a halftone comic of its dots.
+    """
+    if _TEXTURED_STYLE.search("\n".join(style_block)):
+        return []
+    return ["", _SURFACE_RULES]
 
 
 def _supports_references(provider: str) -> bool:
@@ -426,8 +453,11 @@ class SlidePipelineComicMixin(ComicCritiqueMixin, ComicEditMixin, PipelineMixin)
         references = self._page_references(characters, props, locations, refs_output)
 
         # The style leads, for the reason given in tasks/task_refs.py.
+        style_block = build_style_block(
+            style_prompt or DEFAULT_COMIC_STYLE, "comic_page"
+        )
         parts = [
-            *build_style_block(style_prompt or DEFAULT_COMIC_STYLE, "comic_page"),
+            *style_block,
             "",
             "---",
             "",
@@ -490,6 +520,7 @@ class SlidePipelineComicMixin(ComicCritiqueMixin, ComicEditMixin, PipelineMixin)
                 "page carries no other writing.",
                 "",
                 "AVOID: " + ", ".join(_COMIC_NEGATIVES) + ".",
+                *_surface_rules(style_block),
             ]
         )
         return {

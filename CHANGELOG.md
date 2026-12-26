@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Comic page prompts forbid the even, woven texture that image models tend to lay over
+  skin, walls and sky. Styles that name such a texture, for example halftone,
+  hatching or canvas, do not get the ban.
+
 ## [0.8.0] - 2026-12-26
 
 ### Added

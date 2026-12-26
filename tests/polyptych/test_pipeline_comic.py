@@ -32,7 +32,7 @@ from polyptych.models import (
     TaskKcCritique,
 )
 from polyptych.pipeline import COMIC_OUTPUT_FILES, SlidePipeline
-from polyptych.pipeline_comic import _character_brief
+from polyptych.pipeline_comic import _character_brief, _surface_rules
 from polyptych.cross_validate import comic_findings, lint_comic_script
 from polyptych.run_config import ComicRunConfig
 
@@ -1171,3 +1171,16 @@ class TestPagePromptState:
             "Default clothing, unless a panel's ART says otherwise: grey coat" in brief
         )
         assert _character_brief("Nobody", cast) == "Nobody"
+
+
+@pytest.mark.parametrize(
+    ("style", "banned"),
+    [
+        ("Painterly gothic interiors, thatched roofs, engraved lettering.", True),
+        ("Coarse Ben-Day / halftone dots in every flat color.", False),
+        ("Shadows built from cross-hatching.", False),
+        ("Oil paint with visible canvas tooth.", False),
+    ],
+)
+def test_surface_pattern_ban_spares_styles_drawn_in_a_texture(style, banned):
+    assert bool(_surface_rules([style])) is banned
