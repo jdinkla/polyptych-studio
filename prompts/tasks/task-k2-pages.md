@@ -70,9 +70,12 @@ the action turns sudden or violent, the page itself can show it:
   catches a detail or a reaction in the same instant.
 
 The quoted labels only show the wording; choose the device and the panel from the beat.
-These devices work by contrast with the calm pages around them, so keep them for the few
-moments that earn it: as a guide, one or two pages in ten, and one device on such a
-page. A quiet story may need none, and a splash is already strong without them.
+Let the story decide how often they appear. Use one wherever something happens that breaks
+the calm: a sudden movement, violence, a shock, the uncanny, a loss of control. Before you
+use one, name the event in that panel that causes it; if there is none, keep the panel
+upright, because a slant without a cause is only decoration. A quiet story may need none, a
+chase may need them on several pages in a row. They gain their force from the upright pages
+around them, so when many pages qualify, give the strongest device to the strongest moment.
 
 The image model sees only the `layout` text of its own page. Name the panel by its
 number and say what slants, or which figure crosses which border. Let a figure cross
@@ -132,5 +135,5 @@ Before submitting, verify:
 - [ ] `shot_size` varies within and across pages
 - [ ] `page_turn_reveal` is used deliberately, with the payoff on the next page's first panel
 - [ ] `layout` is concrete and consistent with the panels' `emphasis`
-- [ ] Slanted borders, frame breaks and insets mark the few most dramatic moments; most pages stay upright
+- [ ] Every dramatic break in the story was considered for a slanted border, frame break or inset, and every one used has an event in its panel that causes it
 - [ ] `total_pages` equals the number of pages listed
