@@ -58,6 +58,28 @@ Give each page a concrete, human-readable `layout` the renderer can follow:
 - "2x3 grid, bottom-right panel doubled"
 Match the panel sizes you assign (`emphasis`) to the layout you name.
 
+### Livelier layouts for dramatic moments
+A page of upright rectangles reads calmly, which suits talk, travel and grief. When
+the action turns sudden or violent, the page itself can show it:
+- **Slanted borders**: "two panels on top, split by a steep diagonal gutter + one wide
+  panel below" gives a struggle, a grab or a chase its speed.
+- **A figure breaking the frame**: "two panels on top + one wide panel at the bottom;
+  in panel 3 the rider's horse leaps over the lower border into the page margin" makes a
+  leap, a fall or a blow burst out of the page.
+- **An inset**: "one large panel with a small inset panel in its lower right corner"
+  catches a detail or a reaction in the same instant.
+
+The quoted labels only show the wording; choose the device and the panel from the beat.
+These devices work by contrast with the calm pages around them, so keep them for the few
+moments that earn it: as a guide, one or two pages in ten, and one device on such a
+page. A quiet story may need none, and a splash is already strong without them.
+
+The image model sees only the `layout` text of its own page. Name the panel by its
+number and say what slants, or which figure crosses which border. Let a figure cross
+into the page margin or an empty part of a neighbouring panel, so that it covers no
+face or balloon, and keep the reading order plain. Leave panels upright where the
+chosen page is mostly dialogue: balloons need the room that a slant takes away.
+
 ### Shot variety
 Assign each panel a `shot_size`. Vary it across a page — avoid three medium
 shots in a row. Open scenes with an `establishing`/`wide` shot; punch in to
@@ -110,4 +132,5 @@ Before submitting, verify:
 - [ ] `shot_size` varies within and across pages
 - [ ] `page_turn_reveal` is used deliberately, with the payoff on the next page's first panel
 - [ ] `layout` is concrete and consistent with the panels' `emphasis`
+- [ ] Slanted borders, frame breaks and insets mark the few most dramatic moments; most pages stay upright
 - [ ] `total_pages` equals the number of pages listed
